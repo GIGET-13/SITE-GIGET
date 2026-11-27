@@ -1,0 +1,59 @@
+name: Deploy giget-web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Frontend
+        working-directory: ./frontend
+        env:
+          VITE_STRICT_MODE: "false"
+          VITE_CRYPTOJS_TOKEN: ${{ secrets.VITE_CRYPTOJS_TOKEN }}
+        run: |
+          npm ci --omit=optional
+          npm run build
+          tar -czf ../frontend-dist.tar.gz -C src/dist .
+      - name: Build and Push Backend
+        working-directory: ./backend
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-backend:${GITHUB_SHA}"
+          docker build --build-arg APP_VERSION="$GITHUB_SHA" -t "$IMAGE" .
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend-dist.tar.gz
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+      - name: Deploy to Server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          scp -i ~/.ssh/id_ed25519 frontend-dist.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/giget-web-dist.tar.gz"
+          ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" "sudo /usr/local/sbin/giget-deploy giget-web ghcr.io/${GITHUB_REPOSITORY,,}-backend:${GITHUB_SHA}"

@@ -1,0 +1,6 @@
+scripts/
+package.json
+package-lock.json
+biome.json
+knip.json
+nodemon.json

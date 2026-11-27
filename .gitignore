@@ -1,0 +1,36 @@
+# Dépendances
+node_modules/
+
+# Builds
+dist/
+src/dist/
+frontend/dist/
+frontend/src/dist/
+frontend-dist.tar.gz
+
+# Environnements (secrets)
+.env*
+!.env.example
+!**/.env.example
+
+# Logs
+logs/
+*.log
+
+# Tests et rapports
+coverage/
+k6-reports/
+
+# Données métier et fichiers sensibles
+backend/img/
+backend/documents/
+backend/scripts/reserves-mapping.json
+
+# Caches et outils
+.vite/
+.cache/
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
