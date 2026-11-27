@@ -56,4 +56,4 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           scp -i ~/.ssh/id_ed25519 frontend-dist.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/giget-web-dist.tar.gz"
-          ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" "sudo /usr/local/sbin/giget-deploy giget-web ghcr.io/${GITHUB_REPOSITORY,,}-backend:${GITHUB_SHA}"
+          ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" "sudo bash /usr/local/sbin/giget-deploy giget-web ghcr.io/${GITHUB_REPOSITORY,,}-backend:${GITHUB_SHA}"
