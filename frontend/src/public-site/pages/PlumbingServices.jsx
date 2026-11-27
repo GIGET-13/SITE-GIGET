@@ -12,7 +12,7 @@ const PlumbingServices = () => (
     <PageBanner
       subtitle="Pôle Plomberie & Robinetterie"
       title="Viae Domo"
-      description="AAA_Une solution mutualisée pour la maintenance préventive et curative de la plomberie dans les logements sociaux."
+      description="Une solution mutualisée pour la maintenance préventive et curative de la plomberie dans les logements sociaux."
       bgColor="bg-[#002f3c]"
       bgImage="https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=2070&auto=format&fit=crop"
       bgOpacity="opacity-65"
