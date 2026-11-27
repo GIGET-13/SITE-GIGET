@@ -22,7 +22,7 @@ jobs:
           VITE_STRICT_MODE: "false"
           VITE_CRYPTOJS_TOKEN: ${{ secrets.VITE_CRYPTOJS_TOKEN }}
         run: |
-          npm ci --omit=optional
+          npm install --legacy-peer-deps --no-audit --no-fund
           npm run build
           tar -czf ../frontend-dist.tar.gz -C src/dist .
       - name: Build and Push Backend
