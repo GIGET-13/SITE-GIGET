@@ -1,4 +1,6 @@
-name: CI giget-web
+name: CI - Continuous Integration
+
+run-name: CI - Continuous Integration
 
 on:
   push:
@@ -15,6 +17,7 @@ concurrency:
 
 jobs:
   backend:
+    name: Backend - Lint, Knip & Tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,6 +39,7 @@ jobs:
         run: npm run test
 
   frontend:
+    name: Frontend - Lint, Knip & Tests
     runs-on: ubuntu-latest
     defaults:
       run:

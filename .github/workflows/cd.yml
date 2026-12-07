@@ -1,4 +1,6 @@
-name: CD giget-web
+name: CD - Continuous Deployment
+
+run-name: CD - Continuous Deployment
 
 on:
   workflow_run:
@@ -17,6 +19,7 @@ concurrency:
 
 jobs:
   build-and-push:
+    name: Build & Publish Docker Image
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -50,6 +53,7 @@ jobs:
           path: frontend-dist.tar.gz
 
   deploy:
+    name: Deploy to Production
     needs: build-and-push
     runs-on: ubuntu-latest
     env:
