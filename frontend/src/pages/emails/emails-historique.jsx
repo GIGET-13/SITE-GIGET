@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useMemo } from "react";
-import axios from "axios";
 // Supprimer ResizablePanelGroup, ResizableHandle, ResizablePanel
 import { Separator } from "@/components/ui/separator";
-import { EmailToolbar } from "./shared/EmailToolbar";
-import { EmailList } from "./comp_e_historique/EmailList";
-import { EmailDisplay } from "./comp_e_historique/EmailDisplay";
-import { Toaster, toast } from "sonner";
+import axios from "axios";
 import { isSameDay, parseISO } from "date-fns";
 import { Loader2 } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { Toaster, toast } from "sonner";
+import { EmailDisplay } from "./comp_e_historique/EmailDisplay";
+import { EmailList } from "./comp_e_historique/EmailList";
+import { EmailToolbar } from "./shared/EmailToolbar";
 
 const API_URL = "https://giget.fr/api/emails";
 
@@ -53,10 +53,7 @@ export const EmailsHistorique = () => {
       const response = await axios.get(`${API_URL}/${emailId}`);
       setSelectedEmail(response.data.email);
     } catch (error) {
-      console.error(
-        "Erreur lors de la récupération du détail de l'email:",
-        error
-      );
+      console.error("Erreur lors de la récupération du détail de l'email:", error);
       toast.error("Erreur lors du chargement de l'email.");
       setSelectedEmail(null);
     } finally {
@@ -65,9 +62,7 @@ export const EmailsHistorique = () => {
   };
 
   const uniqueUsernames = useMemo(() => {
-    const usernames = new Set(
-      emails.map((email) => email.adherent_id?.username).filter(Boolean)
-    );
+    const usernames = new Set(emails.map((email) => email.adherent_id?.username).filter(Boolean));
     return Array.from(usernames).sort();
   }, [emails]);
 
@@ -84,15 +79,12 @@ export const EmailsHistorique = () => {
     }
 
     if (filterAdherent !== "all") {
-      filtered = filtered.filter(
-        (email) => email.adherent_id?.username === filterAdherent
-      );
+      filtered = filtered.filter((email) => email.adherent_id?.username === filterAdherent);
     }
 
     if (selectedDate) {
       filtered = filtered.filter(
-        (email) =>
-          email.createdAt && isSameDay(parseISO(email.createdAt), selectedDate)
+        (email) => email.createdAt && isSameDay(parseISO(email.createdAt), selectedDate),
       );
     }
 
@@ -103,17 +95,15 @@ export const EmailsHistorique = () => {
           email.subject?.toLowerCase().includes(lowerSearchTerm) ||
           email.from?.toLowerCase().includes(lowerSearchTerm) ||
           email.to?.toLowerCase().includes(lowerSearchTerm) ||
-          (email.adherent_id?.username &&
-            email.adherent_id.username
-              .toLowerCase()
-              .includes(lowerSearchTerm)) ||
-          (email.type && email.type.toLowerCase().includes(lowerSearchTerm))
+          email.adherent_id?.username?.toLowerCase().includes(lowerSearchTerm) ||
+          email.type?.toLowerCase().includes(lowerSearchTerm),
       );
     }
 
     if (sortConfig.key) {
       filtered.sort((a, b) => {
-        let valA, valB;
+        let valA;
+        let valB;
 
         if (sortConfig.key === "adherent_id.username") {
           valA = a.adherent_id?.username || "";
@@ -144,27 +134,20 @@ export const EmailsHistorique = () => {
     // Il est préférable de le gérer dans les setters des filtres.
 
     return filtered;
-  }, [
-    emails,
-    searchTerm,
-    filterType,
-    filterAdherent,
-    selectedDate,
-    sortConfig,
-  ]);
+  }, [emails, searchTerm, filterType, filterAdherent, selectedDate, sortConfig]);
 
   // Effet pour réinitialiser la page à 1 lorsque les filtres ou le tri changent
   useEffect(() => {
-    setCurrentPage(1);
+    if (searchTerm || filterType || filterAdherent || selectedDate || sortConfig) {
+      setCurrentPage(1);
+    }
   }, [searchTerm, filterType, filterAdherent, selectedDate, sortConfig]);
 
   return (
     <div className="flex flex-col h-screen max-h-screen bg-gray-100">
       <Toaster richColors position="top-right" />
       <header className="p-4 bg-white border-b border-gray-200 shadow-sm shrink-0">
-        <h1 className="text-xl font-bold text-gray-800">
-          Historique des Emails
-        </h1>
+        <h1 className="text-xl font-bold text-gray-800">Historique des Emails</h1>
       </header>
       <div className="flex flex-grow overflow-hidden p-2 sm:p-4">
         <div className="flex flex-col md:flex-row w-full h-full gap-4">
@@ -199,8 +182,7 @@ export const EmailsHistorique = () => {
           <div className="w-full md:w-3/5 lg:w-2/3 bg-white rounded-lg border border-gray-200 shadow-md h-[calc(100vh-8rem)] overflow-hidden">
             {loadingEmailDetail ? (
               <div className="h-full flex items-center justify-center p-6 text-gray-500">
-                <Loader2 className="h-8 w-8 animate-spin mr-3" /> Chargement de
-                l'email...
+                <Loader2 className="h-8 w-8 animate-spin mr-3" /> Chargement de l'email...
               </div>
             ) : (
               <EmailDisplay email={selectedEmail} />

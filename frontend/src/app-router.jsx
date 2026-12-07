@@ -1,28 +1,23 @@
 import React from "react";
-import {
-  createBrowserRouter,
-  createRoutesFromElements,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { Navigate, Route, createBrowserRouter, createRoutesFromElements } from "react-router-dom";
 
 // Layout
 import MainLayout from "./components/layouts/main-layout/main-layout";
-import PublicSiteApp from "./public-site/app";
+import PublicOnlyRoute from "./middlewares/public-only-route";
 import RequireAuth from "./middlewares/require-auth";
 import RequireRole from "./middlewares/require-role";
-import PublicOnlyRoute from "./middlewares/public-only-route";
+import PublicSiteApp from "./public-site/app";
 
 // Pages
 import { LoginPage } from "./pages/auth/login-page";
-import { PageError } from "./pages/errors/page-error";
 import { Page404 } from "./pages/errors/page-404";
-import Home from "./public-site/pages/Home";
-import Organization from "./public-site/pages/Organization";
-import ElevatorServices from "./public-site/pages/ElevatorServices";
-import PlumbingServices from "./public-site/pages/PlumbingServices";
+import { PageError } from "./pages/errors/page-error";
 import Contact from "./public-site/pages/Contact";
+import ElevatorServices from "./public-site/pages/ElevatorServices";
+import Home from "./public-site/pages/Home";
 import Legal from "./public-site/pages/Legal";
+import Organization from "./public-site/pages/Organization";
+import PlumbingServices from "./public-site/pages/PlumbingServices";
 import Privacy from "./public-site/pages/Privacy";
 
 // Espaces GIGET (hub SSO)
@@ -33,15 +28,15 @@ import { SsoRelayPage } from "./pages/portails/sso-relay-page";
 // Admin
 import { UsersPage } from "./pages/admin/users-page";
 
-// Rapports
-import { RapportsValides } from "./pages/rapports/rapports-valides";
 import { RapportsEnAttente } from "./pages/rapports/rapports-en-attente";
 import { RapportsModifsConsultant } from "./pages/rapports/rapports-modifs-consultant";
+// Rapports
+import { RapportsValides } from "./pages/rapports/rapports-valides";
 
+import { EmailsHistorique } from "./pages/emails/emails-historique";
+import { EmailsModificationsConsultant } from "./pages/emails/emails-modifications-consultant";
 // Emails
 import { EmailsValides } from "./pages/emails/emails-valides";
-import { EmailsModificationsConsultant } from "./pages/emails/emails-modifications-consultant";
-import { EmailsHistorique } from "./pages/emails/emails-historique";
 
 // Reserves
 import { ReservesPage } from "./pages/reserves/reserves-page";
@@ -90,13 +85,13 @@ export const router = createBrowserRouter(
       >
         {/* Admin */}
         <Route
-        path="utilisateurs"
-        element={
-          <RequireRole allowedRoles={["Administrateur"]}>
-            <UsersPage />
-          </RequireRole>
-        }
-      />
+          path="utilisateurs"
+          element={
+            <RequireRole allowedRoles={["Administrateur"]}>
+              <UsersPage />
+            </RequireRole>
+          }
+        />
 
         {/* Rapports */}
         <Route path="rapports">
@@ -117,7 +112,7 @@ export const router = createBrowserRouter(
               </RequireRole>
             }
           />
-                    <Route
+          <Route
             path="en_attente"
             element={
               <RequireRole allowedRoles={["Administrateur"]}>
@@ -187,12 +182,12 @@ export const router = createBrowserRouter(
           />
         </Route>
 
-         {/* Redirection par défaut pour /admin */}
+        {/* Redirection par défaut pour /admin */}
         <Route index element={<Navigate to="/admin/utilisateurs" replace />} />
       </Route>
 
       {/* Route pour 404 */}
       <Route path="*" element={<Page404 />} />
-    </Route>
-  )
+    </Route>,
+  ),
 );

@@ -35,7 +35,10 @@ export async function syncPendingReservesController(req, res) {
     const force = body.force === true;
     const requestedLimit = Number.parseInt(body.limit, 10);
     const limit = Math.min(
-      Math.max(Number.isInteger(requestedLimit) && requestedLimit > 0 ? requestedLimit : DEFAULT_LIMIT, 1),
+      Math.max(
+        Number.isInteger(requestedLimit) && requestedLimit > 0 ? requestedLimit : DEFAULT_LIMIT,
+        1,
+      ),
       MAX_LIMIT,
     );
 

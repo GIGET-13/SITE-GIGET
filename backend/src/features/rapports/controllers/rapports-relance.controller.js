@@ -4,7 +4,6 @@ import { RELANCE_DELAY_DAYS } from "#shared/config/relance.config";
 import { EmailsModel } from "#shared/models/email.model";
 import { EmailsTemplateModel } from "#shared/models/emailTemplate.model";
 import { RapportsModel } from "#shared/models/rapport.model";
-import { canAccessRapport } from "../services/rapportsQuery.service.js";
 import { createEmailTransporter } from "#shared/services/emailTransport.service";
 import { logError } from "#shared/utils/logger/log";
 import {
@@ -13,6 +12,7 @@ import {
   buildRapportEmailAttachments,
   escapeHtml,
 } from "../services/rapports-email-builder.service.js";
+import { canAccessRapport } from "../services/rapportsQuery.service.js";
 import { addDays } from "../utils/rapports-date.utils.js";
 
 const MAIL_FROM = "contact@giget.fr";
@@ -29,7 +29,12 @@ async function loadCallerUser(req) {
     } catch {}
   }
   if (identity.role) {
-    return { _id: identity.userId || null, role: identity.role, username: identity.username || null, aliases: [] };
+    return {
+      _id: identity.userId || null,
+      role: identity.role,
+      username: identity.username || null,
+      aliases: [],
+    };
   }
   return null;
 }

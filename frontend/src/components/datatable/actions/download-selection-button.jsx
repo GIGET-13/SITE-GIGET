@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { saveAs } from "file-saver";
 import axios from "axios";
+import { saveAs } from "file-saver";
 import { Download } from "lucide-react";
 
 export const DownloadSelectionButton = ({ ids }) => {
@@ -15,7 +15,7 @@ export const DownloadSelectionButton = ({ ids }) => {
       const response = await axios.post(
         "/api/rapports/download",
         { ids },
-        { responseType: "blob" }
+        { responseType: "blob" },
       );
 
       const blob = new Blob([response.data], { type: "application/zip" });
@@ -31,10 +31,11 @@ export const DownloadSelectionButton = ({ ids }) => {
       onClick={handleDownload}
       disabled={isDisabled}
       className={`flex items-center gap-2
-                ${isDisabled
-          ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-          : "bg-blue-600 hover:bg-blue-700 text-white"
-        }`}
+                ${
+                  isDisabled
+                    ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700 text-white"
+                }`}
     >
       <Download className="w-4 h-4" />
       Télécharger la sélection ({ids?.length || 0})

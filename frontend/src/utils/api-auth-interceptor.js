@@ -71,9 +71,3 @@ axios.interceptors.request.use((config) => {
   config.headers = setHeader(config.headers, "Authorization", `Bearer ${token}`);
   return config;
 });
-
-export function getApiAccessToken() {
-  return readAccessToken();
-}
-
-export default axios;

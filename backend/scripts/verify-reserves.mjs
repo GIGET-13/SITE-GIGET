@@ -21,12 +21,12 @@
  */
 import mongoose from "mongoose";
 import { config } from "#config/env/env.config";
-import { RapportsModel } from "#shared/models/rapport.model";
 import {
   extractReserveFromRapport,
   readRapportReserves,
 } from "#features/reserves/services/extractReserveFromRapport.service";
 import { buildReserveUserIndex } from "#features/reserves/services/reserveUserResolver.service";
+import { RapportsModel } from "#shared/models/rapport.model";
 
 const EXCEL_EXTENSIONS = ["xlsx", "xls", "xlsm", "xlsb"];
 
@@ -82,20 +82,22 @@ async function main() {
   }
 
   if (only) {
-    query.$or = [
-      { name: only },
-      ...(mongoose.Types.ObjectId.isValid(only) ? [{ _id: only }] : []),
-    ];
+    query.$or = [{ name: only }, ...(mongoose.Types.ObjectId.isValid(only) ? [{ _id: only }] : [])];
   }
 
-  const rapports = await RapportsModel.find(query).sort({ status: 1, date: 1, _id: 1 }).limit(limit).lean();
+  const rapports = await RapportsModel.find(query)
+    .sort({ status: 1, date: 1, _id: 1 })
+    .limit(limit)
+    .lean();
   const index = await buildReserveUserIndex();
 
   console.log(
     `=== Vérification des réserves ===
 Rapports analysés : ${rapports.length} (mode ${write ? "écriture" : "lecture seule"})
 Périmètre : ${statuses.length > 0 ? `statuts ${statuses.join(", ")}` : "TOUS les statuts"} · ${
-      includeWithoutWorkbook ? "tous les rapports (classeur ou non)" : "rapports avec classeur Excel"
+      includeWithoutWorkbook
+        ? "tous les rapports (classeur ou non)"
+        : "rapports avec classeur Excel"
     }`,
   );
 
@@ -184,7 +186,9 @@ Périmètre : ${statuses.length > 0 ? `statuts ${statuses.join(", ")}` : "TOUS l
     for (const [status, entry] of [...byStatus.entries()].sort((left, right) =>
       left[0].localeCompare(right[0], "fr", { numeric: true }),
     )) {
-      console.log(`    - ${status} : ${entry.withReserves}/${entry.total} rapport(s) avec réserves`);
+      console.log(
+        `    - ${status} : ${entry.withReserves}/${entry.total} rapport(s) avec réserves`,
+      );
     }
   }
 
@@ -193,7 +197,9 @@ Périmètre : ${statuses.length > 0 ? `statuts ${statuses.join(", ")}` : "TOUS l
     for (const [category, entry] of [...byCategory.entries()].sort((left, right) =>
       left[0].localeCompare(right[0], "fr", { sensitivity: "base" }),
     )) {
-      console.log(`    - ${category} : ${entry.withReserves}/${entry.total} rapport(s) avec réserves`);
+      console.log(
+        `    - ${category} : ${entry.withReserves}/${entry.total} rapport(s) avec réserves`,
+      );
     }
   }
 

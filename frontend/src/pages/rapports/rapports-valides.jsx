@@ -1,16 +1,13 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-import { Datatable } from "@/components/datatable/datatable";
-import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
-import { ExtensionRenderer } from "@/components/datatable/renderers/extension-renderer";
-import {
-  SelectionRenderer,
-  SelectionHeaderRenderer,
-} from "@/components/datatable/renderers/selection-renderer";
-import { DownloadSelectionButton } from "@/components/datatable/actions/download-selection-button";
 import { AdvancedDownloadButton } from "@/components/datatable/actions/advanced-download-button";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import { SelectionProvider } from "@/context/datatable/selection-context";
+import { DownloadSelectionButton } from "@/components/datatable/actions/download-selection-button";
+import { Datatable } from "@/components/datatable/datatable";
+import { ExtensionRenderer } from "@/components/datatable/renderers/extension-renderer";
+import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
+import {
+  SelectionHeaderRenderer,
+  SelectionRenderer,
+} from "@/components/datatable/renderers/selection-renderer";
+import { toast } from "@/components/toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,23 +18,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Trash2,
-  Settings as SettingsIcon,
-  Mail,
-  TriangleAlert,
-} from "lucide-react";
-import { toast } from "@/components/toast";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SelectionProvider } from "@/context/datatable/selection-context";
 import { resolveAuthUser } from "@/utils/auth-kit";
+import axios from "axios";
+import { Mail, Settings as SettingsIcon, Trash2, TriangleAlert } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { usePaginatedRapports } from "./shared/use-paginated-rapports";
 
 export function RapportsValides() {
@@ -78,9 +69,7 @@ export function RapportsValides() {
   async function handleConfirmDelete() {
     if (!rapportToDeleteId) return;
     try {
-      await axios.delete(
-        `/api/rapports/${rapportToDeleteId}`
-      );
+      await axios.delete(`/api/rapports/${rapportToDeleteId}`);
       toast.success("Rapport supprimé avec succès");
       setRapports((prev) => prev.filter((r) => r._id !== rapportToDeleteId));
       await refreshData();
@@ -102,7 +91,7 @@ export function RapportsValides() {
     useEffect(() => {
       if (status === "7" && errors.length === 0) setErrors([""]);
       if (status !== "7") setErrors([]);
-    }, [status]);
+    }, [status, errors.length]);
 
     function updateError(i, v) {
       const next = [...errors];
@@ -124,7 +113,7 @@ export function RapportsValides() {
       setSubmitting(true);
       try {
         await axios.post(`/api/rapports/${rapport._id}/status`, {
-          status: parseInt(status, 10),
+          status: Number.parseInt(status, 10),
           errors,
         });
         toast.success("Statut mis à jour");
@@ -139,36 +128,32 @@ export function RapportsValides() {
     }
 
     const disableAvecMail = rapport.status === 3;
+    const errorRows = errors.map((value, position) => ({
+      value,
+      position,
+      key: `error-${position}`,
+    }));
 
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            className="ml-1"
-            variant="ghost"
-            size="icon"
-            title="Changer le statut"
-          >
+          <Button className="ml-1" variant="ghost" size="icon" title="Changer le statut">
             <SettingsIcon className="!h-6 !w-6" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-72 mr-12">
-          <RadioGroup
-            value={status}
-            onValueChange={setStatus}
-            className="space-y-2"
-          >
+          <RadioGroup value={status} onValueChange={setStatus} className="space-y-2">
             <div
-              className={`flex items-center space-x-2 p-2 rounded ${status === "3"
-                ? "bg-blue-50 border border-blue-300"
-                : "hover:bg-gray-50"
-                }`}
+              className={`flex items-center space-x-2 p-2 rounded ${
+                status === "3" ? "bg-blue-50 border border-blue-300" : "hover:bg-gray-50"
+              }`}
             >
               <RadioGroupItem value="3" id="s-3" disabled={disableAvecMail} />
               <Label
                 htmlFor="s-3"
-                className={`flex items-center cursor-pointer ${disableAvecMail ? "text-gray-400 cursor-not-allowed" : ""
-                  }`}
+                className={`flex items-center cursor-pointer ${
+                  disableAvecMail ? "text-gray-400 cursor-not-allowed" : ""
+                }`}
                 onClick={(e) => {
                   if (disableAvecMail) e.preventDefault();
                 }}
@@ -176,8 +161,9 @@ export function RapportsValides() {
                 <Mail className="text-blue-600" />
                 Valide
                 <span
-                  className={`font-semibold ml-1 text-green-500 ${disableAvecMail ? "text-gray-400" : "text-blue-600"
-                    }`}
+                  className={`font-semibold ml-1 text-green-500 ${
+                    disableAvecMail ? "text-gray-400" : "text-blue-600"
+                  }`}
                 >
                   AVEC
                 </span>
@@ -186,10 +172,9 @@ export function RapportsValides() {
             </div>
 
             <div
-              className={`flex items-center space-x-2 p-2 rounded ${status === "7"
-                ? "bg-amber-50 border border-amber-300"
-                : "hover:bg-gray-50"
-                }`}
+              className={`flex items-center space-x-2 p-2 rounded ${
+                status === "7" ? "bg-amber-50 border border-amber-300" : "hover:bg-gray-50"
+              }`}
             >
               <RadioGroupItem value="7" id="s-7" />
               <Label htmlFor="s-7" className="flex items-center cursor-pointer">
@@ -201,18 +186,18 @@ export function RapportsValides() {
 
           {status === "7" && (
             <div className="mt-2 space-y-2 max-h-40 overflow-auto">
-              {errors.map((e, i) => (
-                <div key={i} className="flex items-center gap-2">
+              {errorRows.map(({ value, position, key }) => (
+                <div key={key} className="flex items-center gap-2">
                   <Input
-                    value={e}
-                    onChange={(ev) => updateError(i, ev.target.value)}
+                    value={value}
+                    onChange={(ev) => updateError(position, ev.target.value)}
                     placeholder="Décris l’erreur"
                     className="flex-grow"
                   />
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => removeError(i)}
+                    onClick={() => removeError(position)}
                     className="text-red-500 hover:text-red-700"
                   >
                     <Trash2 size={16} />
@@ -247,7 +232,7 @@ export function RapportsValides() {
   if (!loaded) {
     return (
       <div className="flex justify-center items-center min-h-[80vh]">
-        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -255,9 +240,7 @@ export function RapportsValides() {
   const columns = [
     {
       key: "selection",
-      header: ({ filteredRowIds }) => (
-        <SelectionHeaderRenderer filteredRowIds={filteredRowIds} />
-      ),
+      header: ({ filteredRowIds }) => <SelectionHeaderRenderer filteredRowIds={filteredRowIds} />,
       sortable: false,
       width: "w-[40px] md:w-[3%]",
       render: (v, row) => <SelectionRenderer row={row} />,
@@ -342,8 +325,8 @@ export function RapportsValides() {
       width: "w-[90px] md:w-[8%]",
       render: (exts) => (
         <div className="flex flex-wrap gap-1">
-          {exts?.map((ext, i) => (
-            <ExtensionRenderer key={i} ext={ext} />
+          {exts?.map((ext) => (
+            <ExtensionRenderer key={ext} ext={ext} />
           ))}
         </div>
       ),
@@ -422,8 +405,7 @@ export function RapportsValides() {
           <AlertDialogHeader>
             <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action est irréversible et supprimera définitivement le
-              rapport.
+              Cette action est irréversible et supprimera définitivement le rapport.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

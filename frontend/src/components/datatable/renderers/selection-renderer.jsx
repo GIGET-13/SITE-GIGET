@@ -32,21 +32,18 @@ export const SelectionHeaderRenderer = ({ filteredRowIds = [] }) => {
     );
   }
 
-  const selectedFilteredCount = filteredRowIds.filter((id) =>
-    selectedRows.includes(id)
-  ).length;
+  const selectedFilteredCount = filteredRowIds.filter((id) => selectedRows.includes(id)).length;
   const allFilteredSelected = selectedFilteredCount === filteredRowIds.length;
-  const someFilteredSelected =
-    selectedFilteredCount > 0 && !allFilteredSelected;
+  const someFilteredSelected = selectedFilteredCount > 0 && !allFilteredSelected;
 
   const handleChange = (e) => {
     const targetCheckedState = e.target.checked;
-    filteredRowIds.forEach((id) => {
+    for (const id of filteredRowIds) {
       const isCurrentlySelected = selectedRows.includes(id);
       if (isCurrentlySelected !== targetCheckedState) {
         handleToggleRow(id, targetCheckedState);
       }
-    });
+    }
   };
 
   return (

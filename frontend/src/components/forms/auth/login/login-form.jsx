@@ -1,6 +1,21 @@
-import { useState } from "react";
+import InputField from "@/components/forms/inputs/input-field";
+import PasswordField from "@/components/forms/inputs/password-field";
+import RememberMe from "@/components/forms/inputs/remember-me";
+import { PortalChoiceGrid } from "@/components/portals/portal-choice-grid";
+import { toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
+import { PORTAL_KEYS, PORTAL_ORDER, buildPortalSwitchUrl } from "@/config/portals";
+import {
+  requestApiGigetAccounts,
+  requestApiGigetSelect,
+  requestApiGigetSsoStart,
+  requestViaedomoLaunchUrl,
+} from "@/services/sso";
+import { getApiErrorMessage } from "@/utils/api-error";
+import { beginPortalSwitch, endPortalSwitch, writeActivePortal } from "@/utils/portal-session";
 import { User } from "lucide-react";
+import { useState } from "react";
+import useSignIn from "react-auth-kit/hooks/useSignIn";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   finalizeGigetLogin,
@@ -8,25 +23,6 @@ import {
   persistRememberMe,
   signInGigetSession,
 } from "./conf/handle-submit";
-import { PortalChoiceGrid } from "@/components/portals/portal-choice-grid";
-import { getApiErrorMessage } from "@/utils/api-error";
-import InputField from "@/components/forms/inputs/input-field";
-import PasswordField from "@/components/forms/inputs/password-field";
-import RememberMe from "@/components/forms/inputs/remember-me";
-import useSignIn from "react-auth-kit/hooks/useSignIn";
-import { toast } from "@/components/toast";
-import { PORTAL_KEYS, PORTAL_ORDER, buildPortalSwitchUrl } from "@/config/portals";
-import {
-  beginPortalSwitch,
-  endPortalSwitch,
-  writeActivePortal,
-} from "@/utils/portal-session";
-import {
-  requestApiGigetAccounts,
-  requestApiGigetSelect,
-  requestApiGigetSsoStart,
-  requestViaedomoLaunchUrl,
-} from "@/services/sso";
 
 const VIAEDOMO_ONLY_ROLE = "VIAEDOMO_ONLY";
 
@@ -141,9 +137,7 @@ export default function LoginForm({
       endPortalSwitch();
       toast.error("Erreur SSO", {
         description:
-          getApiErrorMessage(error) ||
-          error?.message ||
-          "Impossible de finaliser la connexion.",
+          getApiErrorMessage(error) || error?.message || "Impossible de finaliser la connexion.",
       });
     } finally {
       setLoading(false);
@@ -177,10 +171,10 @@ export default function LoginForm({
     const canAccessGiget = result.permissions?.[PORTAL_KEYS.GIGET] === true;
     const canAccessViaedomo = result.permissions?.[PORTAL_KEYS.VIAEDOMO] === true;
     const canAccessApiGiget = result.permissions?.[PORTAL_KEYS.API_GIGET] === true;
-    const portalCount = [canAccessGiget, canAccessViaedomo, canAccessApiGiget].filter(Boolean)
-      .length;
-    const isViaedomoOnlyRole =
-      result.sessionPayload?.userState?.role === VIAEDOMO_ONLY_ROLE;
+    const portalCount = [canAccessGiget, canAccessViaedomo, canAccessApiGiget].filter(
+      Boolean,
+    ).length;
+    const isViaedomoOnlyRole = result.sessionPayload?.userState?.role === VIAEDOMO_ONLY_ROLE;
 
     // Dossier « revenir dans mon espace » : la destination est déjà connue.
     if (
@@ -379,13 +373,10 @@ export default function LoginForm({
         required
       />
 
-      <RememberMe
-        checked={formData.rememberMe}
-        onChange={(val) => onChange("rememberMe", val)}
-      />
+      <RememberMe checked={formData.rememberMe} onChange={(val) => onChange("rememberMe", val)} />
 
       <div className="-mt-5 text-end">
-        <a href="#" className="text-sm text-blue-800 hover:underline">
+        <a href="/mentions-legales" className="text-sm text-blue-800 hover:underline">
           Conditions d'utilisation
         </a>
       </div>

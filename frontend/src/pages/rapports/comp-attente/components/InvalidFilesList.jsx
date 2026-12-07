@@ -1,7 +1,7 @@
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Check } from "lucide-react";
 import { PdfPreviewRenderer } from "@/components/datatable/renderers/pdf-preview-renderer";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Check } from "lucide-react";
 import { renderExtensionBadges } from "../utils/extensionUtils";
 
 export const InvalidFilesList = ({ invalidFiles }) => {
@@ -11,9 +11,7 @@ export const InvalidFilesList = ({ invalidFiles }) => {
         <div className="bg-gray-100 rounded-full p-3 mb-3">
           <Check className="h-6 w-6 text-gray-500" />
         </div>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          Aucun fichier invalide trouvé
-        </h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun fichier invalide trouvé</h3>
         <p className="text-sm text-gray-500 max-w-md">
           Tous les fichiers détectés dans AA Site sont correctement formatés.
         </p>
@@ -23,15 +21,14 @@ export const InvalidFilesList = ({ invalidFiles }) => {
 
   return (
     <div className="space-y-2 pt-2">
-      {invalidFiles.map((file, index) => {
+      {invalidFiles.map((file) => {
         // Utilisation directe de l'erreur du backend
-        const errorMessage =
-          file.error || "Format incorrect (structure non conforme).";
+        const errorMessage = file.error || "Format incorrect (structure non conforme).";
         // Utilisation des erreurs détaillées si disponibles, sinon une liste avec l'erreur principale
         const errors = file.errorDetails || [errorMessage];
 
         return (
-          <Card key={index} className="p-3 border border-red-100">
+          <Card key={file.name} className="p-3 border border-red-100">
             <div className="flex items-start gap-3">
               <Badge
                 variant="destructive"
@@ -52,28 +49,23 @@ export const InvalidFilesList = ({ invalidFiles }) => {
 
                 <div className="pl-3 mt-1 border-l-2 border-red-300 space-y-1">
                   {/* Afficher l'erreur principale si pas de détails */}
-                  {!file.errorDetails && (
-                    <p className="text-xs text-red-700">• {errorMessage}</p>
-                  )}
+                  {!file.errorDetails && <p className="text-xs text-red-700">• {errorMessage}</p>}
 
                   {/* Afficher les erreurs détaillées si disponibles */}
                   {file.errorDetails &&
-                    errors.map((error, i) => (
-                      <p key={i} className="text-xs text-red-700">
+                    errors.map((error) => (
+                      <p key={error} className="text-xs text-red-700">
                         • {error}
                       </p>
                     ))}
 
                   <p className="text-xs text-gray-500 italic mt-1">
-                    Format attendu :
-                    EE25122025-ADHERENT-CATEGORIE-RESIDENCE-LOCALISATION
+                    Format attendu : EE25122025-ADHERENT-CATEGORIE-RESIDENCE-LOCALISATION
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-xs text-gray-600 font-medium">
-                    Extensions :
-                  </span>
+                  <span className="text-xs text-gray-600 font-medium">Extensions :</span>
                   <div className="flex gap-1 flex-wrap">
                     {renderExtensionBadges(file.extensions)}
                   </div>

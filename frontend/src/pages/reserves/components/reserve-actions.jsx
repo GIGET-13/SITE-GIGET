@@ -1,9 +1,9 @@
-import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Download, FileSpreadsheet } from "lucide-react";
 import { toast } from "@/components/toast";
-import { downloadMergedRapportFiles, downloadRapportFiles } from "../shared/reserves-api";
+import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/utils/api-error";
+import { Download, FileSpreadsheet } from "lucide-react";
+import React, { useState } from "react";
+import { downloadMergedRapportFiles, downloadRapportFiles } from "../shared/reserves-api";
 
 function resolveRapportIds(rows, view) {
   return rows
@@ -50,7 +50,8 @@ export function ReserveBulkActions({ rows = [], selectedIds = [], view = "visite
     } catch (error) {
       console.error("Erreur de téléchargement des fichiers :", error);
       toast.error("Téléchargement impossible", {
-        description: getApiErrorMessage(error) || "Les fichiers des rapports n'ont pas pu être récupérés.",
+        description:
+          getApiErrorMessage(error) || "Les fichiers des rapports n'ont pas pu être récupérés.",
       });
     } finally {
       setDownloading(false);

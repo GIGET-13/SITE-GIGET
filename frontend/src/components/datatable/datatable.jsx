@@ -1,5 +1,14 @@
-import { useSelection } from "@/context/datatable/selection-context"; // useSelection est toujours nécessaire
-import { useDatatable } from "@/hooks/use-datatable.jsx";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -8,24 +17,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { X, SortAsc, SortDesc, Filter, RotateCcw, Search } from "lucide-react";
+import { useSelection } from "@/context/datatable/selection-context"; // useSelection est toujours nécessaire
+import { useDatatable } from "@/hooks/use-datatable.jsx";
+import { cn } from "@/lib/utils";
+import { Filter, RotateCcw, Search, SortAsc, SortDesc, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react"; //
 import { DateFilter } from "./filters/date-filter";
 import { MultiSelectFilterSimple } from "./filters/multi-select-filter-simple";
 import { SearchTermFilter } from "./filters/search-term-filter";
 import { SelectFilter } from "./filters/select-filter";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import { useEffect, useMemo, useState } from "react"; //
 
 // L'ancien composant "Datatable" qui enveloppait "InnerDatatable" n'est plus nécessaire.
 // "InnerDatatable" devient le composant exporté "Datatable".
@@ -98,9 +98,7 @@ export const Datatable = ({
   // Sécurisation de l'accès au contexte de sélection.
   // Si selectionContext est undefined, selectedRows sera un tableau vide.
   const selectedRows = selectionContext ? selectionContext.selectedRows : [];
-  const [serverFiltersVisible, setServerFiltersVisible] = useState(
-    initialFiltersVisible
-  );
+  const [serverFiltersVisible, setServerFiltersVisible] = useState(initialFiltersVisible);
   const [serverFilterOpen, setServerFilterOpen] = useState({});
   const [serverFilterLoading, setServerFilterLoading] = useState({});
 
@@ -119,22 +117,14 @@ export const Datatable = ({
   const effectiveSortConfig = serverSide ? controlledSortConfig : sortConfig;
   const effectiveFilterOpen = serverSide ? serverFilterOpen : filterOpen;
   const effectiveFilterLoading = serverSide ? serverFilterLoading : filterLoading;
-  const effectiveHasActiveFilters = serverSide
-    ? serverHasActiveFilters
-    : hasActiveFilters;
+  const effectiveHasActiveFilters = serverSide ? serverHasActiveFilters : hasActiveFilters;
   const effectiveFilteredData = serverSide ? data : filteredData;
   const effectiveCurrentChunk = serverSide ? data : currentChunk;
-  const effectiveCurrentPage = serverSide
-    ? pagination?.currentPage || 1
-    : currentPage;
-  const effectivePageSize = serverSide
-    ? pagination?.pageSize || defaultPageSize
-    : pageSize;
-  const effectiveTotalPages = serverSide
-    ? pagination?.totalPages || 1
-    : totalPages;
+  const effectiveCurrentPage = serverSide ? pagination?.currentPage || 1 : currentPage;
+  const effectivePageSize = serverSide ? pagination?.pageSize || defaultPageSize : pageSize;
+  const effectiveTotalPages = serverSide ? pagination?.totalPages || 1 : totalPages;
   const effectiveTotalItems = serverSide
-    ? pagination?.totalItems ?? data.length
+    ? (pagination?.totalItems ?? data.length)
     : filteredData.length;
   const effectiveLoading = Boolean(loading);
 
@@ -183,8 +173,7 @@ export const Datatable = ({
     }
 
     const currentValue = controlledFilters || {};
-    const nextValue =
-      typeof updater === "function" ? updater(currentValue) : updater || {};
+    const nextValue = typeof updater === "function" ? updater(currentValue) : updater || {};
     onFiltersChange?.(nextValue);
   };
 
@@ -256,29 +245,26 @@ export const Datatable = ({
         return { ...prev, _visible: true };
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialFiltersVisible, finalFilterConfig]); // setFilters n'est pas listé pour que l'effet s'exécute comme "componentDidMount" pour cette logique.
+  }, [initialFiltersVisible, finalFilterConfig, serverSide, setFilters]);
 
   useEffect(() => {
     if (serverSide) {
       return;
     }
 
-    Object.entries(finalFilterConfig).forEach(([key, config]) => {
+    for (const [key, config] of Object.entries(finalFilterConfig)) {
       // Utiliser finalFilterConfig ici
       if (config.type === "multiSelect") {
         getUniqueValues(key);
       }
-    });
+    }
   }, [serverSide, finalFilterConfig, getUniqueValues]);
 
   return (
     <Card>
       {title && (
         <CardHeader className="bg-blue-600 text-white py-4 px-6 text-center rounded-t-md -mt-6">
-          <CardTitle className="text-xl font-bold uppercase tracking-wide">
-            {title}
-          </CardTitle>
+          <CardTitle className="text-xl font-bold uppercase tracking-wide">{title}</CardTitle>
         </CardHeader>
       )}
       <CardContent>
@@ -335,10 +321,7 @@ export const Datatable = ({
                       if (config.type === "date") {
                         return (
                           <div key={key} className="space-y-1">
-                            <label
-                              htmlFor={`${key}-filter`}
-                              className="text-sm font-medium"
-                            >
+                            <label htmlFor={`${key}-filter`} className="text-sm font-medium">
                               {config.label}
                             </label>
                             <DateFilter
@@ -356,10 +339,7 @@ export const Datatable = ({
                       if (config.type === "search") {
                         return (
                           <div key={key} className="space-y-1">
-                            <label
-                              htmlFor={`${key}-filter`}
-                              className="text-sm font-medium"
-                            >
+                            <label htmlFor={`${key}-filter`} className="text-sm font-medium">
                               {config.label}
                             </label>
                             <SearchTermFilter
@@ -381,15 +361,13 @@ export const Datatable = ({
 
                         // Si extractValue est défini, utiliser cette fonction pour extraire les valeurs
                         if (serverSide) {
-                          uniqueOptions = getServerUniqueValues(key, config).sort(
-                            (a, b) => {
-                              const strA = String(a).toLowerCase();
-                              const strB = String(b).toLowerCase();
-                              return strA.localeCompare(strB, "fr", {
-                                sensitivity: "base",
-                              });
-                            }
-                          );
+                          uniqueOptions = getServerUniqueValues(key, config).sort((a, b) => {
+                            const strA = String(a).toLowerCase();
+                            const strB = String(b).toLowerCase();
+                            return strA.localeCompare(strB, "fr", {
+                              sensitivity: "base",
+                            });
+                          });
                         } else if (
                           config.extractValue &&
                           typeof config.extractValue === "function"
@@ -399,10 +377,7 @@ export const Datatable = ({
                             const extractedValues = config.extractValue(row);
                             if (Array.isArray(extractedValues)) {
                               acc.push(...extractedValues);
-                            } else if (
-                              extractedValues !== null &&
-                              extractedValues !== undefined
-                            ) {
+                            } else if (extractedValues !== null && extractedValues !== undefined) {
                               acc.push(extractedValues);
                             }
                             return acc;
@@ -411,15 +386,12 @@ export const Datatable = ({
                           // Déduplication et tri alphabétique
                           uniqueOptions = [...new Set(allValues)]
                             .filter(
-                              (value) =>
-                                value !== null &&
-                                value !== undefined &&
-                                value !== ""
+                              (value) => value !== null && value !== undefined && value !== "",
                             )
                             .sort((a, b) => {
                               const strA = String(a).toLowerCase();
                               const strB = String(b).toLowerCase();
-                              return strA.localeCompare(strB, 'fr', { sensitivity: 'base' });
+                              return strA.localeCompare(strB, "fr", { sensitivity: "base" });
                             });
                         } else {
                           // Comportement par défaut - utiliser getUniqueValues du hook
@@ -427,23 +399,21 @@ export const Datatable = ({
                           uniqueOptions = getUniqueValues(key).sort((a, b) => {
                             const strA = String(a).toLowerCase();
                             const strB = String(b).toLowerCase();
-                            return strA.localeCompare(strB, 'fr', { sensitivity: 'base' });
+                            return strA.localeCompare(strB, "fr", { sensitivity: "base" });
                           });
                         }
 
                         return (
                           <div key={key} className="space-y-1">
-                            <label
-                              htmlFor={`${key}-filter`}
-                              className="text-sm font-medium"
-                            >
+                            <label htmlFor={`${key}-filter`} className="text-sm font-medium">
                               {config.label}
                             </label>
                             <MultiSelectFilterSimple
                               options={uniqueOptions}
                               selectedOptions={effectiveFilters[key] || []}
-                              placeholder={`${config.placeholder || "Sélectionner..."
-                                } (${uniqueOptions.length})`}
+                              placeholder={`${
+                                config.placeholder || "Sélectionner..."
+                              } (${uniqueOptions.length})`}
                               icon={config.icon}
                               filterOpen={effectiveFilterOpen[key]}
                               filterLoading={effectiveFilterLoading[key]}
@@ -456,9 +426,7 @@ export const Datatable = ({
                                 if ((effectiveFilters[key] || []).includes(option)) {
                                   handleFiltersUpdate((prev) => ({
                                     ...prev,
-                                    [key]: (prev[key] || []).filter(
-                                      (v) => v !== option
-                                    ),
+                                    [key]: (prev[key] || []).filter((v) => v !== option),
                                   }));
                                 } else {
                                   handleFiltersUpdate((prev) => ({
@@ -480,10 +448,7 @@ export const Datatable = ({
                       if (config.type === "select") {
                         return (
                           <div key={key} className="space-y-1">
-                            <label
-                              htmlFor={`${key}-filter`}
-                              className="text-sm font-medium"
-                            >
+                            <label htmlFor={`${key}-filter`} className="text-sm font-medium">
                               {config.label}
                             </label>
                             <SelectFilter
@@ -535,6 +500,7 @@ export const Datatable = ({
             />
             {effectiveSearchQuery && (
               <button
+                type="button"
                 className="absolute right-2 top-1/2 -translate-y-1/2"
                 onClick={() => handleSearchChange("")}
               >
@@ -556,8 +522,9 @@ export const Datatable = ({
                     {columns.map((col) => (
                       <TableHead
                         key={col.key}
-                        className={`relative cursor-pointer whitespace-nowrap text-sm ${col.width || ""
-                          }`} // Appliquer col.width comme classe
+                        className={`relative cursor-pointer whitespace-nowrap text-sm ${
+                          col.width || ""
+                        }`} // Appliquer col.width comme classe
                         onClick={() => col.sortable && handleRequestSort(col.key)}
                       >
                         <div className="flex justify-between items-center">
@@ -565,10 +532,8 @@ export const Datatable = ({
                           <span>
                             {typeof col.header === "function"
                               ? col.header({
-                                filteredRowIds: effectiveFilteredData.map(
-                                  (r) => r._id
-                                ),
-                              }) // Passer filteredRowIds
+                                  filteredRowIds: effectiveFilteredData.map((r) => r._id),
+                                }) // Passer filteredRowIds
                               : col.header}
                           </span>
                           {col.sortable &&
@@ -585,28 +550,24 @@ export const Datatable = ({
                 </TableHeader>
                 <TableBody>
                   {effectiveLoading && loadingSkeleton ? (
-                    Array.from({ length: 8 }, (_, rowIndex) => (
-                      <TableRow
-                        key={`skeleton-row-${rowIndex}`}
-                        aria-hidden="true"
-                        className="hover:bg-transparent"
-                      >
-                        {columns.map((col) => (
-                          <TableCell
-                            key={col.key}
-                            className={cn("py-2 px-2", col.width)}
-                          >
-                            <Skeleton className="h-4 w-full" />
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))
+                    Array.from({ length: 8 }, (_, rowIndex) => `skeleton-row-${rowIndex}`).map(
+                      (skeletonKey) => (
+                        <TableRow
+                          key={skeletonKey}
+                          aria-hidden="true"
+                          className="hover:bg-transparent"
+                        >
+                          {columns.map((col) => (
+                            <TableCell key={col.key} className={cn("py-2 px-2", col.width)}>
+                              <Skeleton className="h-4 w-full" />
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ),
+                    )
                   ) : effectiveLoading ? (
                     <TableRow>
-                      <TableCell
-                        colSpan={columns.length}
-                        className="text-center py-8 text-sm"
-                      >
+                      <TableCell colSpan={columns.length} className="text-center py-8 text-sm">
                         <div className="flex items-center justify-center gap-3 text-muted-foreground">
                           <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                           Chargement des données...
@@ -615,10 +576,7 @@ export const Datatable = ({
                     </TableRow>
                   ) : effectiveCurrentChunk.length === 0 ? (
                     <TableRow>
-                      <TableCell
-                        colSpan={columns.length}
-                        className="text-center py-4 text-sm"
-                      >
+                      <TableCell colSpan={columns.length} className="text-center py-4 text-sm">
                         Aucun résultat trouvé
                       </TableCell>
                     </TableRow>
@@ -646,7 +604,6 @@ export const Datatable = ({
                     ))
                   )}
                 </TableBody>
-
               </Table>
             </div>
           </div>
@@ -668,9 +625,7 @@ export const Datatable = ({
                   «
                 </Button>
                 <Button
-                  onClick={() =>
-                    handleCurrentPageChange(Math.max(effectiveCurrentPage - 1, 1))
-                  }
+                  onClick={() => handleCurrentPageChange(Math.max(effectiveCurrentPage - 1, 1))}
                   disabled={effectiveCurrentPage === 1}
                   variant="outline"
                   size="sm"
@@ -688,12 +643,13 @@ export const Datatable = ({
                   const isActive = effectiveCurrentPage === pageNum;
                   return (
                     <Button
-                      key={i}
+                      key={pageNum}
                       onClick={() => handleCurrentPageChange(pageNum)}
-                      className={`h-9 w-9 p-0 text-sm font-medium ${isActive
-                        ? "bg-blue-500 text-white hover:bg-blue-600 hover:text-white dark:bg-blue-600"
-                        : ""
-                        }`}
+                      className={`h-9 w-9 p-0 text-sm font-medium ${
+                        isActive
+                          ? "bg-blue-500 text-white hover:bg-blue-600 hover:text-white dark:bg-blue-600"
+                          : ""
+                      }`}
                       variant="outline"
                       size="sm"
                     >
@@ -703,13 +659,10 @@ export const Datatable = ({
                 })}
                 <Button
                   onClick={() =>
-                    handleCurrentPageChange(
-                      Math.min(effectiveCurrentPage + 1, effectiveTotalPages)
-                    )
+                    handleCurrentPageChange(Math.min(effectiveCurrentPage + 1, effectiveTotalPages))
                   }
                   disabled={
-                    effectiveCurrentPage === effectiveTotalPages ||
-                    effectiveTotalPages === 0
+                    effectiveCurrentPage === effectiveTotalPages || effectiveTotalPages === 0
                   }
                   variant="outline"
                   size="sm"
@@ -720,8 +673,7 @@ export const Datatable = ({
                 <Button
                   onClick={() => handleCurrentPageChange(effectiveTotalPages)}
                   disabled={
-                    effectiveCurrentPage === effectiveTotalPages ||
-                    effectiveTotalPages === 0
+                    effectiveCurrentPage === effectiveTotalPages || effectiveTotalPages === 0
                   }
                   variant="outline"
                   size="sm"
@@ -732,10 +684,7 @@ export const Datatable = ({
               </div>
             </div>
             <div className="justify-self-end">
-              <Select
-                value={String(effectivePageSize)}
-                onValueChange={handlePageSizeValueChange}
-              >
+              <Select value={String(effectivePageSize)} onValueChange={handlePageSizeValueChange}>
                 <SelectTrigger className="w-36 h-9 text-sm">
                   <SelectValue placeholder="Éléments par page" />
                 </SelectTrigger>

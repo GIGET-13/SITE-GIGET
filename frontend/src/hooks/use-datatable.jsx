@@ -1,11 +1,7 @@
-import { useState, useEffect } from "react";
-import { parseDate, compareDates } from "@/utils/dates";
+import { compareDates, parseDate } from "@/utils/dates";
+import { useEffect, useRef, useState } from "react";
 
-export const useDatatable = (
-  initialData,
-  defaultPageSize = 10,
-  filterConfig = {},
-) => {
+export const useDatatable = (initialData, defaultPageSize = 10, filterConfig = {}) => {
   const [data, setData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -15,6 +11,11 @@ export const useDatatable = (
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [filterOpen, setFilterOpen] = useState({});
   const [filterLoading, setFilterLoading] = useState({});
+  const filterConfigRef = useRef(filterConfig);
+
+  useEffect(() => {
+    filterConfigRef.current = filterConfig;
+  }, [filterConfig]);
 
   useEffect(() => {
     setData(initialData);
@@ -51,8 +52,8 @@ export const useDatatable = (
     }
 
     // Application des filtres (sauf _visible)
-    Object.entries(filters).forEach(([key, value]) => {
-      if (key === "_visible") return;
+    for (const [key, value] of Object.entries(filters)) {
+      if (key === "_visible") continue;
 
       // Ne pas appliquer les filtres vides
       if (
@@ -61,11 +62,11 @@ export const useDatatable = (
         value === "" ||
         (Array.isArray(value) && value.length === 0)
       ) {
-        return;
+        continue;
       }
 
       // Récupérer la config du filtre pour ce champ
-      const config = filterConfig[key] || {};
+      const config = filterConfigRef.current[key] || {};
 
       filtered = filtered.filter((item) => {
         // Utiliser extractValue si disponible pour obtenir la valeur à comparer
@@ -84,8 +85,7 @@ export const useDatatable = (
           // Cas spécial pour les extensions
           if (key === "extensions") {
             return (
-              Array.isArray(item.extensions) &&
-              item.extensions.some((ext) => value.includes(ext))
+              Array.isArray(item.extensions) && item.extensions.some((ext) => value.includes(ext))
             );
           }
 
@@ -112,7 +112,7 @@ export const useDatatable = (
         // Filtrage par égalité pour les autres types
         return itemValue === value;
       });
-    });
+    }
 
     if (sortConfig.key) {
       filtered.sort((a, b) => {
@@ -142,14 +142,10 @@ export const useDatatable = (
 
     setFilteredData(filtered);
     setCurrentPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, searchQuery, filters, sortConfig]);
 
   const totalPages = Math.ceil(filteredData.length / pageSize);
-  const currentChunk = filteredData.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+  const currentChunk = filteredData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const requestSort = (key) => {
     let direction = "asc";
@@ -190,15 +186,18 @@ export const useDatatable = (
     if (!query || !text) return text;
     try {
       const parts = String(text).split(new RegExp(`(${query})`, "gi"));
-      return parts.map((part, i) =>
-        part.toLowerCase() === query.toLowerCase() ? (
-          <span key={i} className="bg-yellow-200">
+      const occurrences = new Map();
+      return parts.map((part) => {
+        const occurrence = occurrences.get(part) ?? 0;
+        occurrences.set(part, occurrence + 1);
+        return part.toLowerCase() === query.toLowerCase() ? (
+          <span key={`${part}-${occurrence}`} className="bg-yellow-200">
             {part}
           </span>
         ) : (
           part
-        ),
-      );
+        );
+      });
     } catch {
       return text;
     }
@@ -225,8 +224,7 @@ export const useDatatable = (
       if (key === "_visible") return false;
       return (
         value &&
-        ((typeof value === "string" && value !== "") ||
-          (Array.isArray(value) && value.length > 0))
+        ((typeof value === "string" && value !== "") || (Array.isArray(value) && value.length > 0))
       );
     }) || searchQuery !== "";
 

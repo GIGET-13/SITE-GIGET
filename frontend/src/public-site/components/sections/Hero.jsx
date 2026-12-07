@@ -1,6 +1,6 @@
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 
 const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
@@ -18,8 +18,7 @@ const Hero = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const isMobile =
-    typeof window !== "undefined" ? window.innerWidth < 768 : false;
+  const isMobile = typeof window !== "undefined" ? window.innerWidth < 768 : false;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -40,7 +39,7 @@ const Hero = () => {
 
   return (
     <section className="relative min-h-[72vh] md:min-h-[64vh] lg:min-h-[72vh] w-full overflow-hidden flex items-center bg-giget-light">
-      <div className="absolute inset-0 bg-gradient-to-br from-white via-slate-50 to-giget-red/5"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-slate-50 to-giget-red/5" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 pt-16 pb-7 md:pt-14 md:pb-6 lg:pt-16 lg:pb-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-10 md:gap-14 items-center h-full">
         <motion.div
@@ -56,7 +55,7 @@ const Hero = () => {
             variants={itemVariants}
             className="flex items-center justify-center gap-4 mb-6"
           >
-            <span className="h-[2px] w-12 bg-giget-red"></span>
+            <span className="h-[2px] w-12 bg-giget-red" />
             <span className="text-giget-red uppercase tracking-[0.3em] text-xs font-bold">
               Association des Bailleurs Sociaux
             </span>
@@ -94,7 +93,11 @@ const Hero = () => {
               variants={itemVariants}
               className="mt-3 md:mt-5 text-base md:text-lg text-slate-600 max-w-none font-light italic leading-[1.75] mb-8"
             >
-              L’Association GIGET a pour but principal, pour le patrimoine immobilier locatif et social géré par les bailleurs sociaux adhérents, d’améliorer l’efficacité de l’action de ces derniers, le bien-vivre ensemble et le bien-être des locataires, en mettant à disposition de ses adhérents, une organisation technique spécialisée d’assistance à la maîtrise d’ouvrage.
+              L’Association GIGET a pour but principal, pour le patrimoine immobilier locatif et
+              social géré par les bailleurs sociaux adhérents, d’améliorer l’efficacité de l’action
+              de ces derniers, le bien-vivre ensemble et le bien-être des locataires, en mettant à
+              disposition de ses adhérents, une organisation technique spécialisée d’assistance à la
+              maîtrise d’ouvrage.
             </motion.p>
 
             <motion.div
@@ -102,25 +105,25 @@ const Hero = () => {
               className="flex flex-col sm:flex-row gap-6 items-start"
             >
               <Link to="/ascenseurs" className="hero-btn type--bordeaux">
-                <div className="hero-btn__line"></div>
-                <div className="hero-btn__line"></div>
+                <div className="hero-btn__line" />
+                <div className="hero-btn__line" />
                 <span className="hero-btn__text">
                   Ascenseurs &
                   <br />
                   automatismes de garage
                 </span>
                 <div className="hero-btn__drows">
-                  <div className="hero-btn__drow1"></div>
-                  <div className="hero-btn__drow2"></div>
+                  <div className="hero-btn__drow1" />
+                  <div className="hero-btn__drow2" />
                 </div>
               </Link>
               <Link to="/plomberie" className="hero-btn type--blue">
-                <div className="hero-btn__line"></div>
-                <div className="hero-btn__line"></div>
+                <div className="hero-btn__line" />
+                <div className="hero-btn__line" />
                 <span className="hero-btn__text">Viae Domo</span>
                 <div className="hero-btn__drows">
-                  <div className="hero-btn__drow1"></div>
-                  <div className="hero-btn__drow2"></div>
+                  <div className="hero-btn__drow1" />
+                  <div className="hero-btn__drow2" />
                 </div>
               </Link>
             </motion.div>

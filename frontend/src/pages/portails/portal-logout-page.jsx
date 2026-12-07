@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
-import useSignOut from "react-auth-kit/hooks/useSignOut";
 import { PORTAL_LOGIN_PATH } from "@/config/portals";
 import { clearPortalSession } from "@/utils/portal-session";
+import { useEffect, useRef } from "react";
+import useSignOut from "react-auth-kit/hooks/useSignOut";
 
 /**
  * Déconnexion du hub GIGET.
@@ -34,5 +34,3 @@ export function PortalLogoutPage() {
 
   return null;
 }
-
-export default PortalLogoutPage;

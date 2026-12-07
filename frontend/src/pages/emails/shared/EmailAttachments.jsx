@@ -1,15 +1,11 @@
-import React, { useMemo } from "react";
-import { Card } from "@/components/ui/card";
-import { FileText, Info } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { FileText, Info } from "lucide-react";
+import React, { useMemo } from "react";
 
-export const EmailAttachments = ({
-  attachments,
-  onExtensionToggle,
-  onSizeExceeded,
-}) => {
+export const EmailAttachments = ({ attachments, onExtensionToggle, onSizeExceeded }) => {
   const LIMIT_SIZE = 30 * 1024; // 30 MB en KB
 
   const totalSize = useMemo(() => {
@@ -41,21 +37,16 @@ export const EmailAttachments = ({
       <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
         <Info className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm font-medium text-blue-900 mb-1">
-            Gestion des pièces jointes
-          </p>
+          <p className="text-sm font-medium text-blue-900 mb-1">Gestion des pièces jointes</p>
           <p className="text-sm text-blue-700">
-            Utilisez les commutateurs ci-dessous pour sélectionner les formats
-            de fichier que vous souhaitez inclure dans l'email.
+            Utilisez les commutateurs ci-dessous pour sélectionner les formats de fichier que vous
+            souhaitez inclure dans l'email.
           </p>
         </div>
       </div>
 
       {attachments.map((attachment) => (
-        <Card
-          key={attachment._id}
-          className="p-3 border border-slate-200 shadow-sm"
-        >
+        <Card key={attachment._id} className="p-3 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3">
             <FileText className="h-5 w-5 text-slate-500 flex-shrink-0" />
             <div className="flex-1 min-w-0">
@@ -67,15 +58,10 @@ export const EmailAttachments = ({
           {/* Extensions avec switches - espacement réduit */}
           {Object.keys(attachment.extensions).length > 0 && (
             <div className="-mt-5 p-3">
-              <p className="text-xs text-gray-500 font-medium mb-2">
-                Extensions disponibles :
-              </p>
+              <p className="text-xs text-gray-500 font-medium mb-2">Extensions disponibles :</p>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(attachment.extensions).map(([ext, config]) => (
-                  <div
-                    key={ext}
-                    className="flex items-center gap-2 bg-white rounded-lg p-2 border"
-                  >
+                  <div key={ext} className="flex items-center gap-2 bg-white rounded-lg p-2 border">
                     <Badge
                       variant="secondary"
                       className={
@@ -87,9 +73,7 @@ export const EmailAttachments = ({
                       {ext.toUpperCase()} ({formatSize(config.size || 0)})
                     </Badge>
                     {ext.toLowerCase() === "pdf" ? (
-                      <Badge className="bg-blue-100 text-blue-700">
-                        Obligatoire
-                      </Badge>
+                      <Badge className="bg-blue-100 text-blue-700">Obligatoire</Badge>
                     ) : (
                       <>
                         <Switch
@@ -122,9 +106,7 @@ export const EmailAttachments = ({
 
       <div className="text-center py-3 border-t">
         <span
-          className={`font-medium ${
-            totalSize > 30 * 1024 ? "text-red-600" : "text-green-600"
-          }`}
+          className={`font-medium ${totalSize > 30 * 1024 ? "text-red-600" : "text-green-600"}`}
         >
           {formatSize(totalSize)} / 30 MB
         </span>

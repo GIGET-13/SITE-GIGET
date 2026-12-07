@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
-import { MapContainer, TileLayer, Marker, Popup, useMap, LayersControl } from "react-leaflet";
 import L from "leaflet";
+import { useEffect, useRef } from "react";
+import { LayersControl, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-delete L.Icon.Default.prototype._getIconUrl;
+Reflect.deleteProperty(L.Icon.Default.prototype, "_getIconUrl");
 L.Icon.Default.mergeOptions({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -69,6 +69,7 @@ const MarkerWithPopup = ({ location, position }) => {
   const markerRef = useRef(null);
 
   useEffect(() => {
+    if (!location) return undefined;
     let timeout;
     if (markerRef.current) {
       markerRef.current.closePopup();
@@ -97,7 +98,10 @@ const MarkerWithPopup = ({ location, position }) => {
   );
 };
 
-const Map = ({ location, className = "absolute inset-0 z-0 w-full h-full bg-slate-200" }) => {
+const LocationMap = ({
+  location,
+  className = "absolute inset-0 z-0 w-full h-full bg-slate-200",
+}) => {
   const coordinates = getValidCoordinates(location);
 
   if (!coordinates) return null;
@@ -133,4 +137,4 @@ const Map = ({ location, className = "absolute inset-0 z-0 w-full h-full bg-slat
   );
 };
 
-export default Map;
+export default LocationMap;

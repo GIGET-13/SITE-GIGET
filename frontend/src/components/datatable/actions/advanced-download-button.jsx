@@ -1,20 +1,17 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { saveAs } from "file-saver";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import { downloadRapportsByFilters, fetchRapportsPage } from "@/pages/rapports/shared/rapports-api";
+import { saveAs } from "file-saver";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DateFilter } from "../filters/date-filter";
 import { MultiSelectFilterSimple } from "../filters/multi-select-filter-simple";
-import {
-  downloadRapportsByFilters,
-  fetchRapportsPage,
-} from "@/pages/rapports/shared/rapports-api";
 
 export const AdvancedDownloadButton = ({
   columns,
@@ -25,11 +22,11 @@ export const AdvancedDownloadButton = ({
 }) => {
   const [filters, setFilters] = useState(() => {
     const initial = {};
-    columns.forEach((col) => {
+    for (const col of columns) {
       if (col.filter) {
         initial[col.key] = col.filter.type === "multiSelect" ? [] : "";
       }
-    });
+    }
     return initial;
   });
 
@@ -52,7 +49,7 @@ export const AdvancedDownloadButton = ({
 
       // Extraire toutes les valeurs pour cette clé
       let values = [];
-      data.forEach((item) => {
+      for (const item of data) {
         if (item[key] !== undefined && item[key] !== null) {
           // Si c'est un tableau, on l'aplatit
           if (Array.isArray(item[key])) {
@@ -61,14 +58,14 @@ export const AdvancedDownloadButton = ({
             values.push(item[key]);
           }
         }
-      });
+      }
 
       // Filtrer les valeurs nulles et dédoublonner
       const uniqueValues = Array.from(new Set(values.filter(Boolean))).sort();
 
       return uniqueValues;
     },
-    [data, filterOptions]
+    [data, filterOptions],
   );
 
   // Réinitialiser l'état de chargement quand le dialog s'ouvre
@@ -88,12 +85,12 @@ export const AdvancedDownloadButton = ({
     const initialOptions = {};
     const loadingState = {};
 
-    columns.forEach((col) => {
+    for (const col of columns) {
       if (col.filter && col.filter.type === "multiSelect") {
         loadingState[col.key] = true;
         initialOptions[col.key] = [];
       }
-    });
+    }
 
     setFilterLoading(loadingState);
     setOptionsCache({}); // Réinitialiser le cache des options
@@ -102,21 +99,21 @@ export const AdvancedDownloadButton = ({
     setTimeout(() => {
       const allOptions = {};
 
-      columns.forEach((col) => {
+      for (const col of columns) {
         if (col.filter && col.filter.type === "multiSelect") {
           const uniqueValues = getUniqueValues(col.key);
           allOptions[col.key] = uniqueValues;
         }
-      });
+      }
 
       // Mettre à jour le cache d'options
       setOptionsCache(allOptions);
 
       // Marquer tous les filtres comme chargés
       const updatedLoadingState = {};
-      Object.keys(loadingState).forEach((key) => {
+      for (const key of Object.keys(loadingState)) {
         updatedLoadingState[key] = false;
-      });
+      }
 
       setFilterLoading(updatedLoadingState);
     }, 100);
@@ -126,9 +123,9 @@ export const AdvancedDownloadButton = ({
     setFilterOpen((prev) => {
       const newState = { ...prev };
       // Fermer tous les autres popover
-      Object.keys(newState).forEach((k) => {
+      for (const k of Object.keys(newState)) {
         if (k !== key) newState[k] = false;
-      });
+      }
       // Inverser l'état de celui-ci
       newState[key] = !prev[key];
       return newState;
@@ -214,9 +211,7 @@ export const AdvancedDownloadButton = ({
               if (config.type === "date") {
                 return (
                   <div key={key} className="space-y-1">
-                    <label className="text-sm font-medium">
-                      {config.label}
-                    </label>
+                    <span className="text-sm font-medium">{config.label}</span>
                     <DateFilter
                       value={filters[key] || ""}
                       onChange={(val) => handleFilterChange(key, val)}
@@ -227,14 +222,11 @@ export const AdvancedDownloadButton = ({
               if (config.type === "multiSelect") {
                 return (
                   <div key={key} className="space-y-1">
-                    <label className="text-sm font-medium">
-                      {config.label}
-                    </label>
+                    <span className="text-sm font-medium">{config.label}</span>
                     <MultiSelectFilterSimple
                       options={options}
                       selectedOptions={filters[key] || []}
-                      placeholder={`${config.placeholder || "Sélectionner..."
-                        } (${optionCount})`}
+                      placeholder={`${config.placeholder || "Sélectionner..."} (${optionCount})`}
                       filterOpen={filterOpen[key] || false}
                       filterLoading={filterLoading[key] || false}
                       onToggle={() => toggleFilterPopover(key)}
@@ -244,7 +236,7 @@ export const AdvancedDownloadButton = ({
                           key,
                           current.includes(option)
                             ? current.filter((v) => v !== option)
-                            : [...current, option]
+                            : [...current, option],
                         );
                       }}
                       onClear={() => handleFilterChange(key, [])}

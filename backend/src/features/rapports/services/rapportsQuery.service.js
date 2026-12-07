@@ -530,7 +530,7 @@ export async function canAccessRapport(user, rapport) {
   return ids.some((id) => String(id) === reportValue);
 }
 
-export async function resolveRapportScopeMatch(user) {
+async function resolveRapportScopeMatch(user) {
   if (!user) {
     // Aucune identité vérifiée en mode compat : on laisse le filtre absent
     // (cohérent avec l'absence de filtre des listes), la production en mode
@@ -651,7 +651,7 @@ function resolveFileSizes(rapport, extensions) {
   return { pdfSize, excelSize };
 }
 
-export function formatRapports(rawRapports = []) {
+function formatRapports(rawRapports = []) {
   return rawRapports.map((rapport) => {
     const extensions = resolveExtensionsForRapport(rapport);
     const { pdfSize, excelSize } = resolveFileSizes(rapport, extensions);

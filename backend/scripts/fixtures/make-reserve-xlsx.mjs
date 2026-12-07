@@ -25,12 +25,12 @@ import path from "node:path";
 import mongoose from "mongoose";
 import XLSX from "xlsx";
 import { config } from "#config/env/env.config";
+import { UserModel } from "#features/users/models/user.model";
 import { RapportsModel } from "#shared/models/rapport.model";
 import {
   ensureDirExists,
   resolveStoredRapportDirectory,
 } from "#shared/services/rapportPaths.service";
-import { UserModel } from "#features/users/models/user.model";
 
 const HEADERS = [
   "Type de DIAG",
@@ -89,13 +89,7 @@ function readArgument(name) {
  * @param {{adherentName: string, prestataireName: string, residency: string, localisation: string, includeOutOfScope: boolean}} options
  * @returns {unknown[][]}
  */
-function buildRows({
-  adherentName,
-  prestataireName,
-  residency,
-  localisation,
-  includeOutOfScope,
-}) {
+function buildRows({ adherentName, prestataireName, residency, localisation, includeOutOfScope }) {
   // Index 5 = colonne F (résidence), index 10 = colonne K (localisation).
   const base = [
     "V D Visite Diagnostic",
@@ -204,7 +198,11 @@ function resolveRapportName(category, explicitName) {
     return CATEGORY_FIXTURE_NAMES[category];
   }
 
-  const tag = category.replace(/[-\s]+/g, " ").trim().toUpperCase() || "SANS CATEGORIE";
+  const tag =
+    category
+      .replace(/[-\s]+/g, " ")
+      .trim()
+      .toUpperCase() || "SANS CATEGORIE";
   return `FX01012025-FIXTURE-${tag}-RESIDENCE TEST-APPAREIL A`;
 }
 

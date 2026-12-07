@@ -1,14 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   Bold,
   Italic,
-  Underline,
   Palette,
   Type,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
+  Underline,
 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 
 export const EmailEditor = ({ initialContent = "", onChange }) => {
   const editorRef = useRef(null);
@@ -49,7 +49,7 @@ export const EmailEditor = ({ initialContent = "", onChange }) => {
 
   // Mettre à jour le contenu quand initialContent change
   useEffect(() => {
-    if (editorRef.current && initialContent !== content) {
+    if (editorRef.current) {
       editorRef.current.innerHTML = initialContent;
       setContent(initialContent);
     }
@@ -86,7 +86,7 @@ export const EmailEditor = ({ initialContent = "", onChange }) => {
           <Underline size={16} />
         </button>
 
-        <div className="border-l mx-2"></div>
+        <div className="border-l mx-2" />
 
         {/* Couleurs prédéfinies */}
         <div className="flex gap-1">
@@ -120,7 +120,7 @@ export const EmailEditor = ({ initialContent = "", onChange }) => {
           />
         </div>
 
-        <div className="border-l mx-2"></div>
+        <div className="border-l mx-2" />
 
         {/* Taille de police */}
         <select
@@ -135,7 +135,7 @@ export const EmailEditor = ({ initialContent = "", onChange }) => {
           <option value="5">Très grand</option>
         </select>
 
-        <div className="border-l mx-2"></div>
+        <div className="border-l mx-2" />
 
         {/* Alignement */}
         <button

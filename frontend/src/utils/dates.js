@@ -14,7 +14,7 @@ export const parseDate = (dateString) => {
   const ddmmyyyyMatch = str.match(ddmmyyyyRegex);
   if (ddmmyyyyMatch) {
     const [, day, month, year] = ddmmyyyyMatch;
-    return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    return new Date(Number.parseInt(year), Number.parseInt(month) - 1, Number.parseInt(day));
   }
 
   // Format MM/DD/YYYY (ex: "06/10/2025")
@@ -23,15 +23,15 @@ export const parseDate = (dateString) => {
   if (mmddyyyyMatch) {
     const [, month, day, year] = mmddyyyyMatch;
     // On privilégie DD/MM/YYYY mais on garde cette possibilité
-    const date1 = new Date(parseInt(year), parseInt(month) - 1, parseInt(day)); // MM/DD
-    const date2 = new Date(parseInt(year), parseInt(day) - 1, parseInt(month)); // DD/MM
+    const date1 = new Date(Number.parseInt(year), Number.parseInt(month) - 1, Number.parseInt(day)); // MM/DD
+    const date2 = new Date(Number.parseInt(year), Number.parseInt(day) - 1, Number.parseInt(month)); // DD/MM
 
     // Si le jour > 12, alors c'est forcément DD/MM/YYYY
-    if (parseInt(day) > 12) {
+    if (Number.parseInt(day) > 12) {
       return date2;
     }
     // Si le mois > 12, alors c'est forcément MM/DD/YYYY
-    if (parseInt(month) > 12) {
+    if (Number.parseInt(month) > 12) {
       return date1;
     }
     // Par défaut, on assume DD/MM/YYYY (format européen)
@@ -40,7 +40,7 @@ export const parseDate = (dateString) => {
 
   // Format ISO (YYYY-MM-DD) ou autres formats standards
   const isoDate = new Date(str);
-  if (!isNaN(isoDate.getTime())) {
+  if (!Number.isNaN(isoDate.getTime())) {
     return isoDate;
   }
 
@@ -49,7 +49,7 @@ export const parseDate = (dateString) => {
   const ddmmyyyyDashMatch = str.match(ddmmyyyyDashRegex);
   if (ddmmyyyyDashMatch) {
     const [, day, month, year] = ddmmyyyyDashMatch;
-    return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    return new Date(Number.parseInt(year), Number.parseInt(month) - 1, Number.parseInt(day));
   }
 
   return null;
@@ -93,7 +93,7 @@ export const formatRelativeDate = (dateString) => {
   }
 
   // Vérifier si la date est valide
-  if (isNaN(date.getTime())) {
+  if (Number.isNaN(date.getTime())) {
     console.error("Date invalide:", dateString);
     return "date invalide";
   }
@@ -108,18 +108,21 @@ export const formatRelativeDate = (dateString) => {
 
   if (days < 1) {
     return "aujourd'hui";
-  } else if (days === 1) {
+  }
+  if (days === 1) {
     return "hier";
-  } else if (days < 7) {
+  }
+  if (days < 7) {
     return `il y a ${days} jours`;
-  } else if (days < 30) {
+  }
+  if (days < 30) {
     const weeks = Math.floor(days / 7);
     return `il y a ${weeks} semaine${weeks > 1 ? "s" : ""}`;
-  } else if (days < 365) {
+  }
+  if (days < 365) {
     const months = Math.floor(days / 30);
     return `il y a ${months} mois`;
-  } else {
-    const years = Math.floor(days / 365);
-    return `il y a ${years} an${years > 1 ? "s" : ""}`;
   }
+  const years = Math.floor(days / 365);
+  return `il y a ${years} an${years > 1 ? "s" : ""}`;
 };

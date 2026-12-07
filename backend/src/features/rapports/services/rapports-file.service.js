@@ -8,7 +8,7 @@ import {
 } from "#shared/services/rapportPaths.service";
 import { logWarn } from "#shared/utils/logger/log";
 
-export function toAsciiFilename(filename) {
+function toAsciiFilename(filename) {
   const normalized = filename.normalize("NFKD").replace(/\p{Diacritic}/gu, "");
   const sanitized = normalized
     .replace(/[^\x20-\x7E]/g, "_")

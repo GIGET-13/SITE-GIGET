@@ -6,22 +6,22 @@ export const HighlightText = ({ text, highlight }) => {
     return <span>{text}</span>;
   }
   try {
-    const regex = new RegExp(
-      `(${highlight.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
-      "gi"
-    );
+    const regex = new RegExp(`(${highlight.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
     const parts = text.split(regex);
+    const occurrences = new Map();
     return (
       <span>
-        {parts.map((part, i) =>
-          regex.test(part) ? (
-            <mark key={i} className="bg-yellow-300 text-black p-0 rounded-sm">
+        {parts.map((part) => {
+          const occurrence = occurrences.get(part) ?? 0;
+          occurrences.set(part, occurrence + 1);
+          return regex.test(part) ? (
+            <mark key={`${part}-${occurrence}`} className="bg-yellow-300 text-black p-0 rounded-sm">
               {part}
             </mark>
           ) : (
             part
-          )
-        )}
+          );
+        })}
       </span>
     );
   } catch (error) {

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import axios from "axios";
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion, AnimatePresence } from "framer-motion";
-import { Eye, X, Maximize2, Minimize2 } from "lucide-react";
+import axios from "axios";
+import { AnimatePresence, motion } from "framer-motion";
+import { Eye, Maximize2, Minimize2, X } from "lucide-react";
+import React, { useState } from "react";
 
 export const RapportsPdfRenderer = ({ id }) => {
   const [showModal, setShowModal] = useState(false);
@@ -15,10 +15,7 @@ export const RapportsPdfRenderer = ({ id }) => {
     setShowModal(true);
     try {
       // On récupère le PDF brut
-      const response = await axios.get(
-        `/api/rapports/${id}/file`,
-        { responseType: "arraybuffer" }
-      );
+      const response = await axios.get(`/api/rapports/${id}/file`, { responseType: "arraybuffer" });
       const blob = new Blob([response.data], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       setModalContent({ url });
@@ -33,6 +30,7 @@ export const RapportsPdfRenderer = ({ id }) => {
   return (
     <>
       <button
+        type="button"
         onClick={handleViewReport}
         className="h-10 w-10 flex justify-center items-center cursor-pointer"
       >
@@ -73,6 +71,7 @@ export const RapportsPdfRenderer = ({ id }) => {
                 >
                   <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => setIsFullscreen((value) => !value)}
                       title={isFullscreen ? "Réduire" : "Plein écran"}
                       aria-label={isFullscreen ? "Réduire" : "Plein écran"}
@@ -85,6 +84,7 @@ export const RapportsPdfRenderer = ({ id }) => {
                       )}
                     </button>
                     <button
+                      type="button"
                       onClick={() => setShowModal(false)}
                       title="Fermer"
                       aria-label="Fermer"
@@ -95,7 +95,7 @@ export const RapportsPdfRenderer = ({ id }) => {
                   </div>
                   {modalLoading ? (
                     <div className="flex justify-center items-center h-64">
-                      <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
                     </div>
                   ) : modalContent ? (
                     <embed

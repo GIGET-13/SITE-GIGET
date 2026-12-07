@@ -1,11 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "@/components/toast";
-import {
-  fetchReservesFacets,
-  fetchReservesPage,
-  fetchReservesSummary,
-} from "./reserves-api";
 import { getApiErrorMessage } from "@/utils/api-error";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchReservesFacets, fetchReservesPage, fetchReservesSummary } from "./reserves-api";
 
 const EMPTY_FILTERS = {};
 
@@ -73,8 +69,7 @@ export function usePaginatedReserves({
     } catch (error) {
       console.error("Erreur de chargement des réserves :", error);
       toast.error("Erreur de chargement des réserves", {
-        description:
-          getApiErrorMessage(error) || "Impossible de récupérer les réserves.",
+        description: getApiErrorMessage(error) || "Impossible de récupérer les réserves.",
       });
       setRows([]);
       setTotalPages(1);
@@ -139,7 +134,11 @@ export function usePaginatedReserves({
   const setFilter = useCallback((key, value) => {
     setFilters((previous) => {
       const next = { ...previous };
-      const isEmpty = value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
+      const isEmpty =
+        value === undefined ||
+        value === null ||
+        value === "" ||
+        (Array.isArray(value) && value.length === 0);
 
       if (isEmpty) {
         delete next[key];
@@ -161,7 +160,9 @@ export function usePaginatedReserves({
   const activeFilterCount = useMemo(
     () =>
       Object.values(filters).filter((value) =>
-        Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && value !== "",
+        Array.isArray(value)
+          ? value.length > 0
+          : value !== undefined && value !== null && value !== "",
       ).length,
     [filters],
   );

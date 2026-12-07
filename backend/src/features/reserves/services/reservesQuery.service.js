@@ -13,7 +13,7 @@ const MAX_APPAREIL_VISITS = 500;
 const MAX_FACET_VALUES = 2000;
 const SUMMARY_RESIDENCE_LIMIT = 500;
 
-export const VIEWER_ROLES = Object.freeze({
+const VIEWER_ROLES = Object.freeze({
   PRESTATAIRE: "Prestataire",
   SOUS_PRESTATAIRE: "Sous-Prestataire",
   ADHERENT: "Adhérent",
@@ -71,7 +71,7 @@ const PROPRIETAIRE_STATUSES = {
  * @param {unknown} value
  * @returns {string[]}
  */
-export function normalizeArrayValue(value) {
+function normalizeArrayValue(value) {
   if (Array.isArray(value)) {
     return value.flatMap(normalizeArrayValue).filter(Boolean);
   }
@@ -378,7 +378,7 @@ function buildProgressionStage() {
  * @param {{scope: object, filters?: object, search?: string, forLines?: boolean}} params
  * @returns {object[]}
  */
-export function buildReserveBasePipeline({ scope, filters = {}, search = "", forLines = false }) {
+function buildReserveBasePipeline({ scope, filters = {}, search = "", forLines = false }) {
   const pipeline = [{ $match: scope }];
 
   const directMatch = buildDirectMatch(filters, { forLines });

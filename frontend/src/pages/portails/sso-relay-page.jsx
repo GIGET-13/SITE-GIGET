@@ -1,24 +1,24 @@
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { resolveGigetHomeRoute } from "@/components/forms/auth/login/conf/handle-submit";
 import { resolvePortalAccessForUser } from "@/config/portal-access";
-import { PORTAL_KEYS, PORTAL_ORDER, PORTAL_RESUME_PATH, PORTALS } from "@/config/portals";
-import { resolveAuthUser } from "@/utils/auth-kit";
-import { getApiErrorMessage } from "@/utils/api-error";
-import {
-  beginPortalSwitch,
-  endPortalSwitch,
-  readGigetLandingPath,
-  writeActivePortal,
-} from "@/utils/portal-session";
-import { GIGET_BORDEAUX, PortalsShell } from "./portals-shell";
+import { PORTALS, PORTAL_KEYS, PORTAL_ORDER, PORTAL_RESUME_PATH } from "@/config/portals";
 import {
   requestApiGigetAccounts,
   requestApiGigetSelect,
   requestApiGigetSsoStart,
   requestViaedomoLaunchUrl,
 } from "@/services/sso";
+import { getApiErrorMessage } from "@/utils/api-error";
+import { resolveAuthUser } from "@/utils/auth-kit";
+import {
+  beginPortalSwitch,
+  endPortalSwitch,
+  readGigetLandingPath,
+  writeActivePortal,
+} from "@/utils/portal-session";
+import { useEffect, useRef, useState } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import { useSearchParams } from "react-router-dom";
+import { GIGET_BORDEAUX, PortalsShell } from "./portals-shell";
 
 /**
  * Lit l'access token de la session hub (react-auth-kit, `authName: "_auth"`).
@@ -249,5 +249,3 @@ export function SsoRelayPage() {
     </PortalsShell>
   );
 }
-
-export default SsoRelayPage;

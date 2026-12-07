@@ -1,5 +1,5 @@
+import { PORTALS, PORTAL_KEYS, PORTAL_ORDER } from "@/config/portals";
 import { Loader2 } from "lucide-react";
-import { PORTAL_KEYS, PORTAL_ORDER, PORTALS } from "@/config/portals";
 
 /**
  * Largeur du logo dans sa case.
@@ -93,5 +93,3 @@ export function PortalChoiceGrid({
     </div>
   );
 }
-
-export default PortalChoiceGrid;

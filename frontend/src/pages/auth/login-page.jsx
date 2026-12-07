@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import LoginForm from "@/components/forms/auth/login/login-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { decrypt } from "@/utils/crypto";
+import { useEffect, useState } from "react";
 import logo from "/GIGET_LOGO.png";
 
 export const LoginPage = () => {

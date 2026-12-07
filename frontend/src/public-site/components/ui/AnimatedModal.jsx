@@ -1,5 +1,5 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 const XIcon = (props) => (
   <svg
@@ -14,20 +14,13 @@ const XIcon = (props) => (
     strokeLinecap="round"
     strokeLinejoin="round"
   >
-    <line x1="18" y1="6" x2="6" y2="18"></line>
-    <line x1="6" y1="6" x2="18" y2="18"></line>
+    <title>Fermer</title>
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
 );
 
-const AnimatedModal = ({
-  isOpen,
-  onClose,
-  title,
-  subtitle,
-  children,
-  onNext,
-  onPrev,
-}) => {
+const AnimatedModal = ({ isOpen, onClose, title, subtitle, children, onNext, onPrev }) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -64,11 +57,10 @@ const AnimatedModal = ({
                 <span className="text-giget-red text-xs font-bold tracking-[0.2em] uppercase block mb-2">
                   {subtitle}
                 </span>
-                <h3 className="text-2xl md:text-3xl font-serif text-giget-blue pr-10">
-                  {title}
-                </h3>
+                <h3 className="text-2xl md:text-3xl font-serif text-giget-blue pr-10">{title}</h3>
               </div>
               <button
+                type="button"
                 onClick={onClose}
                 className="absolute top-8 right-8 p-2 text-giget-red cursor-pointer transition-transform hover:scale-110 z-10"
                 aria-label="Fermer la modale"
@@ -91,6 +83,7 @@ const AnimatedModal = ({
 
             <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 min-h-[85px]">
               <button
+                type="button"
                 onClick={onClose}
                 className="w-full sm:w-auto bg-white border border-slate-200 text-slate-500 font-bold py-3 px-8 transition-all hover:text-giget-red hover:border-giget-red/30 tracking-widest text-xs uppercase shadow-sm"
               >
@@ -98,17 +91,38 @@ const AnimatedModal = ({
               </button>
               <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-2 w-full sm:w-auto">
                 {onPrev && (
-                  <button onClick={onPrev} className="w-full sm:w-auto px-5 py-3 bg-white border border-slate-200 text-xs font-bold uppercase tracking-widest text-giget-blue hover:text-giget-red hover:border-giget-red/30 transition-all rounded-sm shadow-sm flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onPrev}
+                    className="w-full sm:w-auto px-5 py-3 bg-white border border-slate-200 text-xs font-bold uppercase tracking-widest text-giget-blue hover:text-giget-red hover:border-giget-red/30 transition-all rounded-sm shadow-sm flex items-center justify-center gap-2"
+                  >
                     &larr; <span>Précédent</span>
                   </button>
                 )}
                 {onNext && (
-                  <button onClick={onNext} className="group relative w-full sm:w-auto bg-[#016fae] text-white text-xs font-bold uppercase tracking-widest px-8 py-3 hover:bg-[#015282] transition-all duration-300 shadow-md flex items-center justify-center overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="group relative w-full sm:w-auto bg-[#016fae] text-white text-xs font-bold uppercase tracking-widest px-8 py-3 hover:bg-[#015282] transition-all duration-300 shadow-md flex items-center justify-center overflow-hidden"
+                  >
                     <span className="transition-transform duration-300 sm:group-hover:-translate-x-5">
                       Suivant
                     </span>
                     <span className="hidden sm:block absolute right-5 opacity-0 transform translate-x-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
-                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                      <svg
+                        className="w-5 h-5 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <title>Suivant</title>
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M14 5l7 7m0 0l-7 7m7-7H3"
+                        />
+                      </svg>
                     </span>
                   </button>
                 )}

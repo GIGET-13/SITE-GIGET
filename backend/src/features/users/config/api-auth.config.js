@@ -51,7 +51,7 @@ export function parseApiAuthMode(value) {
  *
  * Chaque exception doit rester justifiée par un appelant réellement anonyme.
  */
-export const API_AUTH_EXCEPTIONS = Object.freeze([
+const API_AUTH_EXCEPTIONS = Object.freeze([
   {
     method: "POST",
     path: "/api/auth/login",

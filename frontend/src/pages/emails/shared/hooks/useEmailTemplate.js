@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from "axios";
+import { useEffect, useState } from "react";
 
 const TEMPLATE_SETS = {
   // Variante editable
@@ -15,43 +15,42 @@ const TEMPLATE_SETS = {
 };
 
 export const useEmailTemplate = (variant = "editable") => {
-    const [templates, setTemplates] = useState([]);
-    const [selectedTemplate, setSelectedTemplate] = useState(null);
-    const [loading, setLoading] = useState(true);
+  const [templates, setTemplates] = useState([]);
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchTemplates = async () => {
-            try {
-                const allowedTemplates =
-                    TEMPLATE_SETS[variant] || TEMPLATE_SETS.editable;
-                const response = await axios.get('https://giget.fr/api/templates/emails');
-                const filteredTemplates = response.data.templates.filter(
-                    template => allowedTemplates.includes(template.button)
-                );
-                setTemplates(filteredTemplates);
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      try {
+        const allowedTemplates = TEMPLATE_SETS[variant] || TEMPLATE_SETS.editable;
+        const response = await axios.get("https://giget.fr/api/templates/emails");
+        const filteredTemplates = response.data.templates.filter((template) =>
+          allowedTemplates.includes(template.button),
+        );
+        setTemplates(filteredTemplates);
 
-                // Sélection automatique du template "ERREURS CONSULTANT"
-                // (uniquement en variante editable ; rien présélectionné en readonly)
-                if (variant !== "readonly" && filteredTemplates.length > 0) {
-                    const errorTemplate = filteredTemplates.find(t => t.button === "ERREURS CONSULTANT");
-                    if (errorTemplate) {
-                        setSelectedTemplate(errorTemplate._id);
-                    }
-                }
-            } catch (error) {
-                console.error('Erreur lors de la récupération des templates:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchTemplates();
-    }, [variant]);
-
-    return {
-        templates,
-        selectedTemplate,
-        setSelectedTemplate,
-        loading
+        // Sélection automatique du template "ERREURS CONSULTANT"
+        // (uniquement en variante editable ; rien présélectionné en readonly)
+        if (variant !== "readonly" && filteredTemplates.length > 0) {
+          const errorTemplate = filteredTemplates.find((t) => t.button === "ERREURS CONSULTANT");
+          if (errorTemplate) {
+            setSelectedTemplate(errorTemplate._id);
+          }
+        }
+      } catch (error) {
+        console.error("Erreur lors de la récupération des templates:", error);
+      } finally {
+        setLoading(false);
+      }
     };
+
+    fetchTemplates();
+  }, [variant]);
+
+  return {
+    templates,
+    selectedTemplate,
+    setSelectedTemplate,
+    loading,
+  };
 };

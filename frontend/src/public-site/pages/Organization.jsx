@@ -1,14 +1,13 @@
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Users as UsersIcon } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 const PILLARS = [
   {
     title: "Association",
     subtitle: "Loi 1901",
     color: "#800020",
-    summary:
-      "Structure à but non lucratif créée pour mutualiser les coûts et l'expertise.",
+    summary: "Structure à but non lucratif créée pour mutualiser les coûts et l'expertise.",
     details:
       "En tant qu'association Loi 1901, notre indépendance financière et morale est totale. Tous nos adhérents disposent du même niveau d'information et contribuent à part égale aux décisions stratégiques.",
   },
@@ -34,7 +33,8 @@ const PILLARS = [
 
 const VIE_ASSOCIATIVE = [
   {
-    image: "https://images.unsplash.com/photo-1573164574572-cb89e39749b4?q=80&w=2069&auto=format&fit=crop",
+    image:
+      "https://images.unsplash.com/photo-1573164574572-cb89e39749b4?q=80&w=2069&auto=format&fit=crop",
     frequency: "Annuel",
     title: "Assemblée Générale",
     summary:
@@ -110,16 +110,12 @@ const PillarCard = ({ title, subtitle, summary, details, color, index }) => {
         <div
           className="w-12 h-[2px] mb-6 transition-all duration-300 group-hover:w-24"
           style={{ backgroundColor: color }}
-        ></div>
+        />
 
-        <p className="text-slate-600 leading-relaxed font-light mb-6 flex-grow">
-          {summary}
-        </p>
+        <p className="text-slate-600 leading-relaxed font-light mb-6 flex-grow">{summary}</p>
 
         <div className="pt-4 border-t border-slate-100 mt-2">
-          <p className="text-md font-medium text-slate-700 leading-relaxed">
-            {details}
-          </p>
+          <p className="text-md font-medium text-slate-700 leading-relaxed">{details}</p>
         </div>
       </div>
     </motion.div>
@@ -150,7 +146,7 @@ const VieAssociativeCard = ({
           alt={title}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 to-transparent pointer-events-none" />
         <div className="absolute top-4 left-4 right-4 flex items-start justify-between">
           <span className="text-white text-base font-bold uppercase tracking-widest drop-shadow">
             {tag}
@@ -161,7 +157,7 @@ const VieAssociativeCard = ({
             {frequency}
           </span>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/30"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/30" />
       </div>
       <div className="p-8 flex-grow flex flex-col">
         <h4 className="font-serif text-2xl text-giget-blue mb-4">{title}</h4>
@@ -169,14 +165,11 @@ const VieAssociativeCard = ({
 
         <div className="mb-6 flex-grow">
           <ul className="space-y-3">
-            {details.map((item, idx) => (
-              <li
-                key={idx}
-                className="flex text-xs text-slate-700 items-start gap-2"
-              >
+            {details.map((item) => (
+              <li key={item} className="flex text-xs text-slate-700 items-start gap-2">
                 <span
                   className={`w-1.5 h-1.5 rounded-full mt-1 shrink-0 bg-slate-300 group-hover:bg-current transition-colors ${tagColor}`}
-                ></span>
+                />
                 {item}
               </li>
             ))}
@@ -207,7 +200,7 @@ const Organization = () => {
           <h2 className="text-4xl md:text-6xl font-serif text-giget-blue mt-4">
             Notre Fonctionnement
           </h2>
-          <div className="w-24 h-1 bg-giget-red mx-auto mt-8"></div>
+          <div className="w-24 h-1 bg-giget-red mx-auto mt-8" />
         </div>
 
         <motion.div
@@ -234,9 +227,8 @@ const Organization = () => {
               <p className="text-sm md:text-[15px] uppercase tracking-[0.22em] text-slate-500 leading-relaxed max-w-4xl my-0">
                 Modèle associatif à but non lucratif.
                 <br />
-                Exclu des procédures de consultation en vertu des articles L2511-1
-                à L2511-5 de la commande publique relatifs à la quasi-régie
-                (in-house).
+                Exclu des procédures de consultation en vertu des articles L2511-1 à L2511-5 de la
+                commande publique relatifs à la quasi-régie (in-house).
               </p>
             </div>
           </div>
@@ -244,32 +236,30 @@ const Organization = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-32">
           {PILLARS.map((pillar, index) => (
-            <PillarCard key={index} {...pillar} index={index + 1} />
+            <PillarCard key={pillar.title} {...pillar} index={index + 1} />
           ))}
         </div>
 
         <div className="mb-24">
           <div className="flex items-center gap-4 mb-16">
-            <div className="h-[1px] flex-grow bg-slate-200"></div>
+            <div className="h-[1px] flex-grow bg-slate-200" />
             <h3 className="text-3xl font-serif text-giget-blue text-center flex items-center gap-3">
               <UsersIcon className="w-8 h-8 text-giget-red" />
               La Vie Associative
             </h3>
-            <div className="h-[1px] flex-grow bg-slate-200"></div>
+            <div className="h-[1px] flex-grow bg-slate-200" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
             {VIE_ASSOCIATIVE.map((item, index) => (
-              <VieAssociativeCard key={index} {...item} />
+              <VieAssociativeCard key={item.title} {...item} />
             ))}
           </div>
         </div>
 
         <div className="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden relative">
           <div className="text-center py-10 relative z-20 bg-white/95 backdrop-blur-sm border-b border-slate-100">
-            <h3 className="text-3xl font-serif text-giget-blue">
-              Organigramme interne GIGET
-            </h3>
+            <h3 className="text-3xl font-serif text-giget-blue">Organigramme interne GIGET</h3>
           </div>
 
           <div
@@ -278,7 +268,7 @@ const Organization = () => {
               backgroundImage: "radial-gradient(#800020 1px, transparent 1px)",
               backgroundSize: "20px 20px",
             }}
-          ></div>
+          />
 
           <div
             ref={scrollRef}
@@ -290,26 +280,24 @@ const Organization = () => {
                 <h4 className="text-lg font-bold text-giget-red tracking-widest uppercase mb-1">
                   Président
                 </h4>
-                <div className="absolute -bottom-12 left-1/2 w-[2px] h-12 bg-giget-blue"></div>
+                <div className="absolute -bottom-12 left-1/2 w-[2px] h-12 bg-giget-blue" />
               </div>
 
               <div className="bg-white border border-slate-300 px-10 py-4 text-center mb-16 relative shadow-sm z-20 min-w-[250px]">
                 <h4 className="text-lg font-bold text-giget-blue">Directeur</h4>
-                <div className="absolute -bottom-8 left-1/2 w-[2px] h-8 bg-slate-300"></div>
+                <div className="absolute -bottom-8 left-1/2 w-[2px] h-8 bg-slate-300" />
               </div>
 
               <div className="relative w-full max-w-6xl">
-                <div className="absolute -top-8 left-[16%] right-[16%] h-[2px] bg-slate-300"></div>
-                <div className="absolute -top-8 left-[16%] h-8 w-[2px] bg-slate-300"></div>
-                <div className="absolute -top-8 left-1/2 h-8 w-[2px] bg-slate-300"></div>
-                <div className="absolute -top-8 right-[16%] h-8 w-[2px] bg-slate-300"></div>
+                <div className="absolute -top-8 left-[16%] right-[16%] h-[2px] bg-slate-300" />
+                <div className="absolute -top-8 left-[16%] h-8 w-[2px] bg-slate-300" />
+                <div className="absolute -top-8 left-1/2 h-8 w-[2px] bg-slate-300" />
+                <div className="absolute -top-8 right-[16%] h-8 w-[2px] bg-slate-300" />
 
                 <div className="grid grid-cols-3 gap-8">
                   <div className="flex flex-col items-center gap-6">
                     <div className="bg-slate-50 p-6 rounded border-t-4 border-gray-400 w-full text-center shadow-sm">
-                      <h5 className="font-bold text-giget-blue text-lg">
-                        Services Transverses
-                      </h5>
+                      <h5 className="font-bold text-giget-blue text-lg">Services Transverses</h5>
                       <div className="mt-3 space-y-2">
                         <div className="text-md font-bold text-giget-red bg-white py-2 px-4 rounded border border-slate-100 shadow-sm w-full">
                           Ressources Humaines & Administratif
@@ -323,9 +311,7 @@ const Organization = () => {
 
                   <div className="flex flex-col items-center gap-6">
                     <div className="bg-slate-50 p-6 rounded border-t-4 border-giget-red w-full text-center shadow-sm relative">
-                      <h5 className="font-bold text-giget-blue text-lg">
-                        Pôle Ascenseurs
-                      </h5>
+                      <h5 className="font-bold text-giget-blue text-lg">Pôle Ascenseurs</h5>
 
                       <div className="mt-4 flex flex-col items-center gap-4">
                         <div className="text-md font-bold text-giget-red bg-white py-2 px-4 rounded border border-slate-100 shadow-sm w-full">
@@ -345,9 +331,7 @@ const Organization = () => {
 
                   <div className="flex flex-col items-center gap-6">
                     <div className="bg-slate-50 p-6 rounded border-t-4 border-blue-500 w-full text-center shadow-sm">
-                      <h5 className="font-bold text-giget-blue text-lg">
-                        Pôle Viae Domo
-                      </h5>
+                      <h5 className="font-bold text-giget-blue text-lg">Pôle Viae Domo</h5>
                       <div className="mt-4 flex flex-col items-center gap-4">
                         <div className="text-md font-bold text-giget-red  bg-white py-2 px-4 rounded border border-slate-100 shadow-sm w-full">
                           Chef d'Équipe Plomberie

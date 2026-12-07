@@ -1,12 +1,4 @@
-import { useLocation } from "react-router-dom"
-import { useEffect, useState } from "react"
-import { ChevronRight } from "lucide-react"
-import { NavLink } from "react-router-dom"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -16,38 +8,42 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
+import { ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 export function NavMain({ items = [] }) {
-  const location = useLocation()
-  const [openSections, setOpenSections] = useState(new Set())
+  const location = useLocation();
+  const [openSections, setOpenSections] = useState(new Set());
 
   // On écoute les changements d’URL
   useEffect(() => {
-    let newOpenSection = null
+    let newOpenSection = null;
     for (const item of items) {
       if (item.items?.some((sub) => decodeURIComponent(location.pathname) === sub.url)) {
-        newOpenSection = item.title
-        break
+        newOpenSection = item.title;
+        break;
       }
     }
 
     if (newOpenSection) {
-      setOpenSections(new Set([newOpenSection]))
+      setOpenSections(new Set([newOpenSection]));
     }
-  }, [location.pathname, items])
+  }, [location.pathname, items]);
 
   const toggleSection = (title, open) => {
     setOpenSections((prev) => {
-      const next = new Set(prev)
+      const next = new Set(prev);
       if (open) {
-        next.add(title)
+        next.add(title);
       } else {
-        next.delete(title)
+        next.delete(title);
       }
-      return next
-    })
-  }
+      return next;
+    });
+  };
 
   return (
     <SidebarGroup>
@@ -55,27 +51,32 @@ export function NavMain({ items = [] }) {
       <SidebarMenu>
         {items.map((item) => {
           if (!item.items || !Array.isArray(item.items)) {
-            const isActive = decodeURIComponent(location.pathname) === item.url
+            const isActive = decodeURIComponent(location.pathname) === item.url;
             return (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild tooltip={item.title}>
                   <NavLink
                     to={item.url}
                     className={`flex items-center gap-2 w-full px-2 py-1 rounded-md transition-colors
-                      ${isActive
-                        ? "bg-blue-500 hover:!bg-blue-600 text-white hover:!text-white dark:bg-muted/30 font-semibold"
-                        : "text-black dark:text-white"
+                      ${
+                        isActive
+                          ? "bg-blue-500 hover:!bg-blue-600 text-white hover:!text-white dark:bg-muted/30 font-semibold"
+                          : "text-black dark:text-white"
                       }`}
                   >
-                    {item.icon && <item.icon className={`w-4 h-4 text-black dark:text-white ${isActive ? "text-white" : ""}`} />}
+                    {item.icon && (
+                      <item.icon
+                        className={`w-4 h-4 text-black dark:text-white ${isActive ? "text-white" : ""}`}
+                      />
+                    )}
                     <span className={isActive ? "text-white" : ""}>{item.title}</span>
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-            )
+            );
           }
 
-          const isOpen = openSections.has(item.title)
+          const isOpen = openSections.has(item.title);
 
           return (
             <Collapsible
@@ -96,31 +97,32 @@ export function NavMain({ items = [] }) {
                 <CollapsibleContent>
                   <SidebarMenuSub>
                     {item.items.map((subItem) => {
-                      const isActive = decodeURIComponent(location.pathname) === subItem.url
+                      const isActive = decodeURIComponent(location.pathname) === subItem.url;
                       return (
                         <SidebarMenuSubItem key={subItem.title}>
                           <SidebarMenuSubButton asChild>
                             <NavLink
                               to={subItem.url}
                               className={`block w-full px-2 py-1 rounded-md transition-colors 
-                                ${isActive
-                                  ? "bg-blue-500 hover:!bg-blue-600 text-white hover:!text-white dark:bg-muted/30 font-semibold"
-                                  : "text-muted-foreground hover:bg-muted/50"
+                                ${
+                                  isActive
+                                    ? "bg-blue-500 hover:!bg-blue-600 text-white hover:!text-white dark:bg-muted/30 font-semibold"
+                                    : "text-muted-foreground hover:bg-muted/50"
                                 }`}
                             >
                               {subItem.title}
                             </NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
-                      )
+                      );
                     })}
                   </SidebarMenuSub>
                 </CollapsibleContent>
               </SidebarMenuItem>
             </Collapsible>
-          )
+          );
         })}
       </SidebarMenu>
     </SidebarGroup>
-  )
+  );
 }

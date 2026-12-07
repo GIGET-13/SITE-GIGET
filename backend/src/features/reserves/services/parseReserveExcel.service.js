@@ -58,7 +58,7 @@ const BASE_COLUMN_LABELS = {
  * @param {unknown} value
  * @returns {string}
  */
-export function normalizeHeaderLabel(value) {
+function normalizeHeaderLabel(value) {
   return String(value ?? "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -252,9 +252,7 @@ export function extractExcelContent(buffer) {
       const asBinary = Buffer.isBuffer(buffer) ? buffer.toString("binary") : String(buffer);
       workbook = XLSX.read(asBinary, { type: "binary" });
     } catch {
-      throw new Error(
-        `Erreur lors de l'extraction du fichier Excel : ${bufferError.message}`,
-      );
+      throw new Error(`Erreur lors de l'extraction du fichier Excel : ${bufferError.message}`);
     }
   }
 
@@ -333,9 +331,7 @@ function buildColumnReader(columns = {}) {
   return (labels = []) => {
     for (const label of labels) {
       const normalizedLabel = normalizeHeaderLabel(label);
-      const found = entries.find(
-        ([title]) => normalizeHeaderLabel(title) === normalizedLabel,
-      );
+      const found = entries.find(([title]) => normalizeHeaderLabel(title) === normalizedLabel);
       if (found) {
         return found[1];
       }
@@ -441,30 +437,4 @@ export function extractReservesProprietaire(columns, scopeByRowIndex = {}) {
   }
 
   return list;
-}
-
-export async function processReserveExcel(columns, rapport, ReservesModel, scopeByRowIndex = {}) {
-  let reserve = await ReservesModel.findOne({ rapport: rapport._id });
-
-  const baseData = extractBaseData(columns);
-  const reservesContrat = extractReservesContrat(columns, scopeByRowIndex);
-  const reservesProprietaire = extractReservesProprietaire(columns, scopeByRowIndex);
-
-  const payload = {
-    rapport: rapport._id,
-    prestataire: rapport.prestataire,
-    adherent: rapport.to,
-    ...baseData,
-    reservesContrat,
-    reservesProprietaire,
-  };
-
-  if (reserve) {
-    Object.assign(reserve, payload);
-    await reserve.save();
-  } else {
-    reserve = await ReservesModel.create(payload);
-  }
-
-  return reserve;
 }

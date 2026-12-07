@@ -1,11 +1,11 @@
+import { readApiErrorMessage } from "@/utils/api-error";
 import axios from "axios";
 import { saveAs } from "file-saver";
-import { readApiErrorMessage } from "@/utils/api-error";
 
 const RAPPORTS_DOWNLOAD_URL = "/api/rapports/download";
 const RAPPORTS_MERGED_DOWNLOAD_URL = "/api/rapports/download-merged";
 
-export const RESERVES_BASE_URL = "/api/reserves";
+const RESERVES_BASE_URL = "/api/reserves";
 
 function authHeaders() {
   try {
@@ -107,7 +107,11 @@ export async function syncPendingReserves({ rapportIds, limit, force } = {}) {
   return response.data;
 }
 
-export async function downloadRapportFiles({ rapportIds, extensions = ["xlsx", "pdf"], filename = "reserves.zip" } = {}) {
+export async function downloadRapportFiles({
+  rapportIds,
+  extensions = ["xlsx", "pdf"],
+  filename = "reserves.zip",
+} = {}) {
   const uniqueIds = [...new Set((rapportIds || []).filter(Boolean))];
 
   const response = await axios.post(
@@ -120,7 +124,10 @@ export async function downloadRapportFiles({ rapportIds, extensions = ["xlsx", "
   return uniqueIds.length;
 }
 
-export async function downloadMergedRapportFiles({ rapportIds, filename = "reserves-fusionnees.xlsx" } = {}) {
+export async function downloadMergedRapportFiles({
+  rapportIds,
+  filename = "reserves-fusionnees.xlsx",
+} = {}) {
   const uniqueIds = [...new Set((rapportIds || []).filter(Boolean))];
 
   try {

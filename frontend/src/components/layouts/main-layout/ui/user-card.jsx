@@ -1,5 +1,5 @@
-import { useSidebar } from "@/components/ui/sidebar";
 import { PortalSwitcher } from "@/components/portals/portal-switcher";
+import { useSidebar } from "@/components/ui/sidebar";
 
 /**
  * En-tête de la barre latérale : identité de l'espace courant.

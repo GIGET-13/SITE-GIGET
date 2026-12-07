@@ -1,15 +1,9 @@
-import React from "react";
-import {
-  ChevronDown,
-  FileText,
-  AlertCircle,
-  ChevronUp,
-  Loader2,
-} from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { AlertCircle, ChevronDown, ChevronUp, FileText, Loader2 } from "lucide-react";
+import React from "react";
 
 export const EmailList = ({
   loading,
@@ -49,20 +43,23 @@ export const EmailList = ({
     const regex = new RegExp(`(${term})`, "gi");
     const parts = text.split(regex);
 
+    const occurrences = new Map();
     return (
       <>
-        {parts.map((part, i) =>
-          part.toLowerCase() === term.toLowerCase() ? (
+        {parts.map((part) => {
+          const occurrence = occurrences.get(part) ?? 0;
+          occurrences.set(part, occurrence + 1);
+          return part.toLowerCase() === term.toLowerCase() ? (
             <mark
-              key={i}
+              key={`${part}-${occurrence}`}
               className="bg-yellow-200 text-yellow-900 px-0.5 rounded-sm"
             >
               {part}
             </mark>
           ) : (
             part
-          )
-        )}
+          );
+        })}
       </>
     );
   };
@@ -102,9 +99,9 @@ export const EmailList = ({
   const handleToggleAll = () => {
     const allExpanded = Object.values(expandedGroups).every((value) => value);
     // Force toutes les valeurs à true ou false selon l'état actuel
-    filteredKeys.forEach((from) => {
+    for (const from of filteredKeys) {
       toggleGroupExpand(from, { stopPropagation: () => {} }, !allExpanded);
-    });
+    }
   };
 
   if (loading) {
@@ -125,9 +122,7 @@ export const EmailList = ({
           <FileText className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">Aucun rapport trouvé</p>
           <p className="text-sm text-gray-400">
-            {searchTerm
-              ? "Essayez de modifier votre recherche"
-              : "Aucun contenu disponible"}
+            {searchTerm ? "Essayez de modifier votre recherche" : "Aucun contenu disponible"}
           </p>
         </div>
       </div>
@@ -143,9 +138,7 @@ export const EmailList = ({
           onClick={handleToggleAll}
           className="text-blue-600 hover:text-blue-700 font-medium text-sm hover:underline flex items-center"
         >
-          {Object.values(expandedGroups).every((value) => value)
-            ? "Tout réduire"
-            : "Tout déployer"}
+          {Object.values(expandedGroups).every((value) => value) ? "Tout réduire" : "Tout déployer"}
         </Button>
       </div>
 
@@ -164,35 +157,39 @@ export const EmailList = ({
                   selectedGroup && selectedGroup !== from
                     ? "border-red-200 bg-red-100/50 opacity-70"
                     : selectedGroup === from
-                    ? "border-emerald-300 shadow-md"
-                    : "border-gray-200 bg-white hover:border-blue-300"
+                      ? "border-emerald-300 shadow-md"
+                      : "border-gray-200 bg-white hover:border-blue-300"
                 }`}
               >
                 <div
                   className="flex items-center gap-3 p-3 cursor-pointer"
                   onClick={(e) => toggleGroupExpand(from, e)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleGroupExpand(from, e);
+                    }
+                  }}
                 >
                   {/* Checkbox */}
                   {showCheckbox && (
-                  <div
-                    className="flex-shrink-0"
-                    onClick={(e) => handleGroupClick(from, e)}
-                  >
-                    <Checkbox
-                      checked={isSelected}
-                      disabled={selectedGroup && selectedGroup !== from}
-                      className={`h-4 w-4 rounded border-2
+                    <div className="flex-shrink-0">
+                      <Checkbox
+                        checked={isSelected}
+                        onClick={(e) => handleGroupClick(from, e)}
+                        disabled={selectedGroup && selectedGroup !== from}
+                        className={`h-4 w-4 rounded border-2
                         ${
                           selectedGroup && selectedGroup !== from
                             ? "border-red-300 data-[state=checked]:bg-red-400 data-[state=checked]:border-red-400"
                             : isPartial
-                            ? "border-slate-400 data-[state=checked]:bg-emerald-500/50 data-[state=checked]:border-emerald-500"
-                            : "border-slate-400 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
+                              ? "border-slate-400 data-[state=checked]:bg-emerald-500/50 data-[state=checked]:border-emerald-500"
+                              : "border-slate-400 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
                         }
                         focus:ring-0 focus-visible:ring-0 focus:ring-offset-0
                         hover:border-emerald-500 transition-colors`}
-                    />
-                  </div>
+                      />
+                    </div>
                   )}
 
                   {/* Flèche d'expansion */}
@@ -233,19 +230,17 @@ export const EmailList = ({
                             isItemSelected
                               ? "bg-emerald-50 border-emerald-200"
                               : selectedGroup && selectedGroup !== from
-                              ? "bg-red-100/70 border-red-200"
-                              : "bg-white border-slate-200 hover:border-emerald-200"
+                                ? "bg-red-100/70 border-red-200"
+                                : "bg-white border-slate-200 hover:border-emerald-200"
                           }`}
                         >
                           {showCheckbox && (
-                          <div
-                            className="mt-1 flex-shrink-0"
-                            onClick={(e) => handleItemClick(from, item._id, e)}
-                          >
-                            <Checkbox
-                              checked={isItemSelected}
-                              disabled={selectedGroup && selectedGroup !== from}
-                              className={`h-4 w-4 rounded border-2
+                            <div className="mt-1 flex-shrink-0">
+                              <Checkbox
+                                checked={isItemSelected}
+                                onClick={(e) => handleItemClick(from, item._id, e)}
+                                disabled={selectedGroup && selectedGroup !== from}
+                                className={`h-4 w-4 rounded border-2
                                 ${
                                   selectedGroup && selectedGroup !== from
                                     ? "border-red-300 data-[state=checked]:bg-red-400 data-[state=checked]:border-red-400"
@@ -253,8 +248,8 @@ export const EmailList = ({
                                 }
                                 focus:ring-0 focus-visible:ring-0 focus:ring-offset-0
                                 hover:border-emerald-500 transition-colors`}
-                            />
-                          </div>
+                              />
+                            </div>
                           )}
 
                           <div className="flex-grow min-w-0 overflow-hidden">
@@ -287,14 +282,12 @@ export const EmailList = ({
                                 <div className="mt-1 max-w-[350px]">
                                   <div className="text-xs font-medium text-red-600 mb-1 flex items-center gap-1">
                                     <AlertCircle className="h-3 w-3 flex-shrink-0" />
-                                    <span className="truncate">
-                                      Erreurs détectées:
-                                    </span>
+                                    <span className="truncate">Erreurs détectées:</span>
                                   </div>
                                   <div className="space-y-1">
-                                    {item.errors.map((error, index) => (
+                                    {item.errors.map((error) => (
                                       <div
-                                        key={index}
+                                        key={error}
                                         className="text-xs bg-red-50 border border-red-100 p-1.5 rounded text-red-800 break-words max-w-full"
                                       >
                                         {highlightMatch(error, searchTerm)}

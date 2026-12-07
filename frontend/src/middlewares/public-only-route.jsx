@@ -1,11 +1,11 @@
-import { Navigate, useSearchParams } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import useIsAuthenticated from "react-auth-kit/hooks/useIsAuthenticated";
 import { resolveGigetHomeRoute } from "@/components/forms/auth/login/conf/handle-submit";
 import { resolvePortalAccessForUser } from "@/config/portal-access";
 import { PORTAL_KEYS, PORTAL_ORDER, buildPortalSwitchUrl } from "@/config/portals";
 import { resolveAuthUser, resolveIsAuthenticated } from "@/utils/auth-kit";
 import { isPortalSwitching, readGigetLandingPath } from "@/utils/portal-session";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import useIsAuthenticated from "react-auth-kit/hooks/useIsAuthenticated";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 /**
  * Garde de la page de connexion.

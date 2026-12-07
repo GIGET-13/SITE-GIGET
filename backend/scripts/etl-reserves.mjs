@@ -23,12 +23,12 @@ import fs from "node:fs";
 import path from "node:path";
 import mongoose from "mongoose";
 import { config } from "#config/env/env.config";
-import { RapportsModel } from "#shared/models/rapport.model";
 import {
   extractReserveFromRapport,
   resolveRapportExcelPath,
 } from "#features/reserves/services/extractReserveFromRapport.service";
 import { buildReserveUserIndex } from "#features/reserves/services/reserveUserResolver.service";
+import { RapportsModel } from "#shared/models/rapport.model";
 
 const SCRIPTS_DIR = path.resolve(process.cwd(), "scripts");
 const LOGS_DIR = path.resolve(process.cwd(), config.staticPaths.logsDir || "./logs");

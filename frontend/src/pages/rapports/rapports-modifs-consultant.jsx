@@ -1,19 +1,5 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import { resolveAuthUser } from "@/utils/auth-kit";
-import { getApiErrorMessage } from "@/utils/api-error";
-import {
-  format,
-  formatDistanceToNow,
-  isBefore,
-  parseISO,
-  isValid,
-  parse,
-  addDays,
-} from "date-fns";
-import { fr } from "date-fns/locale";
+import { toast } from "@/components/toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,36 +10,38 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "@/components/toast";
-import {
-  TriangleAlert,
-  CheckCircle2,
-  Clock,
-  Mail,
-  Trash2,
-  XCircle,
-  AlertCircle,
-  MailX,
-  Calendar,
-} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { getApiErrorMessage } from "@/utils/api-error";
+import { resolveAuthUser } from "@/utils/auth-kit";
+import axios from "axios";
+import { addDays, format, formatDistanceToNow, isBefore, isValid, parse, parseISO } from "date-fns";
+import { fr } from "date-fns/locale";
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Mail,
+  MailX,
+  Trash2,
+  TriangleAlert,
+  XCircle,
+} from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 
 export function RapportsModifsConsultant() {
   const [loaded, setLoaded] = useState(false);
@@ -80,15 +68,11 @@ export function RapportsModifsConsultant() {
     date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Date par défaut: aujourd'hui + 7 jours
   });
 
-  async function fetchRapports() {
+  const fetchRapports = useCallback(async () => {
     try {
       const [res7, res8] = await Promise.all([
-        axios.get(
-          `https://giget.fr/api/rapports/status?status=7&userId=${userId}`
-        ),
-        axios.get(
-          `https://giget.fr/api/rapports/status?status=8&userId=${userId}`
-        ),
+        axios.get(`https://giget.fr/api/rapports/status?status=7&userId=${userId}`),
+        axios.get(`https://giget.fr/api/rapports/status?status=8&userId=${userId}`),
       ]);
 
       setRapports({
@@ -101,11 +85,11 @@ export function RapportsModifsConsultant() {
     } finally {
       setLoaded(true);
     }
-  }
+  }, [userId]);
 
   useEffect(() => {
     if (userId) fetchRapports();
-  }, [userId]);
+  }, [userId, fetchRapports]);
 
   function openDeleteDialog(id) {
     setRapportToDeleteId(id);
@@ -115,9 +99,7 @@ export function RapportsModifsConsultant() {
   async function handleConfirmDelete() {
     if (!rapportToDeleteId) return;
     try {
-      await axios.delete(
-        `https://giget.fr/api/rapports/${rapportToDeleteId}`
-      );
+      await axios.delete(`https://giget.fr/api/rapports/${rapportToDeleteId}`);
       toast.success("Rapport supprimé avec succès");
       fetchRapports();
     } catch (error) {
@@ -170,7 +152,7 @@ export function RapportsModifsConsultant() {
     } catch (error) {
       console.error("Erreur lors de la modification de la relance :", error);
       toast.error(
-        `Impossible de modifier la relance : ${getApiErrorMessage(error) || error.message}`
+        `Impossible de modifier la relance : ${getApiErrorMessage(error) || error.message}`,
       );
     } finally {
       setRelanceDialogOpen(false);
@@ -195,9 +177,7 @@ export function RapportsModifsConsultant() {
       fetchRapports();
     } catch (error) {
       console.error("Erreur lors de l'envoi de la relance:", error);
-      toast.error(
-        `Impossible d'envoyer la relance: ${getApiErrorMessage(error) || error.message}`
-      );
+      toast.error(`Impossible d'envoyer la relance: ${getApiErrorMessage(error) || error.message}`);
     } finally {
       setConfirmDialogOpen(false);
       setConfirmAction({ type: "", rapportId: null });
@@ -240,7 +220,7 @@ export function RapportsModifsConsultant() {
       console.error(
         "Erreur lors de la vérification de la relance:",
         rapport.date_relance_email,
-        error
+        error,
       );
       return false;
     }
@@ -255,7 +235,7 @@ export function RapportsModifsConsultant() {
       if (!relanceDate) {
         console.warn(
           "Date de relance non valide après tentatives de parsing:",
-          rapport.date_relance_email
+          rapport.date_relance_email,
         );
         return {
           text: "Date de relance non disponible",
@@ -271,27 +251,20 @@ export function RapportsModifsConsultant() {
           addSuffix: true,
         });
         return {
-          text: `Relance prévue dépassée le ${format(
-            relanceDate,
-            "dd/MM/yyyy"
-          )} (${timeAgo})`,
+          text: `Relance prévue dépassée le ${format(relanceDate, "dd/MM/yyyy")} (${timeAgo})`,
           isPast: true,
         };
-      } else {
-        const timeToGo = formatDistanceToNow(relanceDate, { locale: fr });
-        return {
-          text: `Relance prévue le ${format(
-            relanceDate,
-            "dd/MM/yyyy"
-          )} (dans ${timeToGo})`,
-          isPast: false,
-        };
       }
+      const timeToGo = formatDistanceToNow(relanceDate, { locale: fr });
+      return {
+        text: `Relance prévue le ${format(relanceDate, "dd/MM/yyyy")} (dans ${timeToGo})`,
+        isPast: false,
+      };
     } catch (error) {
       console.error(
         "Erreur lors du formatage de la date de relance:",
         rapport.date_relance_email,
-        error
+        error,
       );
       return {
         text: "Date de relance non disponible",
@@ -307,10 +280,7 @@ export function RapportsModifsConsultant() {
       const emailDate = parseDate(dateString);
 
       if (!emailDate) {
-        console.warn(
-          "Date d'email non valide après tentatives de parsing:",
-          dateString
-        );
+        console.warn("Date d'email non valide après tentatives de parsing:", dateString);
         return null;
       }
 
@@ -324,11 +294,7 @@ export function RapportsModifsConsultant() {
         timeAgo: timeAgo,
       };
     } catch (error) {
-      console.error(
-        "Erreur lors du formatage de la date d'email:",
-        dateString,
-        error
-      );
+      console.error("Erreur lors du formatage de la date d'email:", dateString, error);
       return null;
     }
   };
@@ -336,10 +302,7 @@ export function RapportsModifsConsultant() {
   const getFilteredRapports = (list) => {
     if (!searchTerm) return list;
 
-    const words = String(searchTerm)
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+    const words = String(searchTerm).trim().split(/\s+/).filter(Boolean);
 
     return list.filter((rapport) =>
       words.every(
@@ -358,13 +321,13 @@ export function RapportsModifsConsultant() {
     const needsRelance = [];
     const normal = [];
 
-    rapports.forEach((rapport) => {
+    for (const rapport of rapports) {
       if (shouldRelance(rapport)) {
         needsRelance.push(rapport);
       } else {
         normal.push(rapport);
       }
-    });
+    }
 
     return { needsRelance, normal };
   };
@@ -426,7 +389,7 @@ export function RapportsModifsConsultant() {
   if (!loaded) {
     return (
       <div className="flex justify-center items-center min-h-[80vh]">
-        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -475,26 +438,20 @@ export function RapportsModifsConsultant() {
                   </div>
 
                   <div className="p-4">
-                    <h3 className="font-semibold text-lg mb-2 line-clamp-2">
-                      {rapport.name}
-                    </h3>
+                    <h3 className="font-semibold text-lg mb-2 line-clamp-2">{rapport.name}</h3>
 
                     <div className="space-y-2 mb-4 text-sm">
                       <div>
-                        <span className="font-medium">Adhérent:</span>{" "}
-                        {rapport.to}
+                        <span className="font-medium">Adhérent:</span> {rapport.to}
                       </div>
                       <div>
-                        <span className="font-medium">Catégorie:</span>{" "}
-                        {rapport.category}
+                        <span className="font-medium">Catégorie:</span> {rapport.category}
                       </div>
                       <div>
-                        <span className="font-medium">Résidence:</span>{" "}
-                        {rapport.residency}
+                        <span className="font-medium">Résidence:</span> {rapport.residency}
                       </div>
                       <div>
-                        <span className="font-medium">Localisation:</span>{" "}
-                        {rapport.localisation}
+                        <span className="font-medium">Localisation:</span> {rapport.localisation}
                       </div>
 
                       {emailInfo && (
@@ -505,11 +462,8 @@ export function RapportsModifsConsultant() {
                           </div>
                           <div className="ml-5 text-blue-600">
                             <div>
-                              Envoyé le{" "}
-                              <span className="font-medium">
-                                {emailInfo.formatted}
-                              </span>{" "}
-                              ({emailInfo.timeAgo})
+                              Envoyé le <span className="font-medium">{emailInfo.formatted}</span> (
+                              {emailInfo.timeAgo})
                             </div>
                           </div>
                         </div>
@@ -521,9 +475,7 @@ export function RapportsModifsConsultant() {
                             <Clock className="h-4 w-4 mr-1" />
                             Statut de la relance:
                           </div>
-                          <div className="ml-5 text-red-600">
-                            {relanceInfo.text}
-                          </div>
+                          <div className="ml-5 text-red-600">{relanceInfo.text}</div>
                         </div>
                       )}
                     </div>
@@ -531,12 +483,11 @@ export function RapportsModifsConsultant() {
                     {rapport.errors && rapport.errors.length > 0 && (
                       <div className="mb-4 bg-amber-50 p-2 rounded-md border border-amber-100">
                         <h4 className="font-medium mb-1 flex items-center text-amber-700">
-                          <AlertCircle className="h-4 w-4 mr-1" /> Remarques à
-                          corriger:
+                          <AlertCircle className="h-4 w-4 mr-1" /> Remarques à corriger:
                         </h4>
                         <ul className="list-disc pl-5 text-sm text-amber-700">
-                          {rapport.errors.map((error, idx) => (
-                            <li key={idx}>{error}</li>
+                          {rapport.errors.map((error) => (
+                            <li key={error}>{error}</li>
                           ))}
                         </ul>
                       </div>
@@ -573,9 +524,7 @@ export function RapportsModifsConsultant() {
 
         {sortedNormal.length === 0 ? (
           <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-200">
-            <p className="text-gray-500">
-              Aucun rapport en attente de correction
-            </p>
+            <p className="text-gray-500">Aucun rapport en attente de correction</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -596,26 +545,20 @@ export function RapportsModifsConsultant() {
                   </div>
 
                   <div className="p-4">
-                    <h3 className="font-semibold text-lg mb-2 line-clamp-2">
-                      {rapport.name}
-                    </h3>
+                    <h3 className="font-semibold text-lg mb-2 line-clamp-2">{rapport.name}</h3>
 
                     <div className="space-y-2 mb-4 text-sm">
                       <div>
-                        <span className="font-medium">Adhérent:</span>{" "}
-                        {rapport.to}
+                        <span className="font-medium">Adhérent:</span> {rapport.to}
                       </div>
                       <div>
-                        <span className="font-medium">Catégorie:</span>{" "}
-                        {rapport.category}
+                        <span className="font-medium">Catégorie:</span> {rapport.category}
                       </div>
                       <div>
-                        <span className="font-medium">Résidence:</span>{" "}
-                        {rapport.residency}
+                        <span className="font-medium">Résidence:</span> {rapport.residency}
                       </div>
                       <div>
-                        <span className="font-medium">Localisation:</span>{" "}
-                        {rapport.localisation}
+                        <span className="font-medium">Localisation:</span> {rapport.localisation}
                       </div>
 
                       {emailInfo && (
@@ -626,11 +569,8 @@ export function RapportsModifsConsultant() {
                           </div>
                           <div className="ml-5 text-blue-600">
                             <div>
-                              Envoyé le{" "}
-                              <span className="font-medium">
-                                {emailInfo.formatted}
-                              </span>{" "}
-                              ({emailInfo.timeAgo})
+                              Envoyé le <span className="font-medium">{emailInfo.formatted}</span> (
+                              {emailInfo.timeAgo})
                             </div>
                           </div>
                         </div>
@@ -642,9 +582,7 @@ export function RapportsModifsConsultant() {
                             <Clock className="h-4 w-4 mr-1" />
                             Statut de la relance:
                           </div>
-                          <div className="ml-5 text-amber-600">
-                            {relanceInfo.text}
-                          </div>
+                          <div className="ml-5 text-amber-600">{relanceInfo.text}</div>
                         </div>
                       )}
                     </div>
@@ -652,12 +590,11 @@ export function RapportsModifsConsultant() {
                     {rapport.errors && rapport.errors.length > 0 && (
                       <div className="mb-4 bg-amber-50 p-2 rounded-md border border-amber-100">
                         <h4 className="font-medium mb-1 flex items-center text-amber-700">
-                          <AlertCircle className="h-4 w-4 mr-1" /> Remarques à
-                          corriger:
+                          <AlertCircle className="h-4 w-4 mr-1" /> Remarques à corriger:
                         </h4>
                         <ul className="list-disc pl-5 text-sm text-amber-700">
-                          {rapport.errors.map((error, idx) => (
-                            <li key={idx}>{error}</li>
+                          {rapport.errors.map((error) => (
+                            <li key={error}>{error}</li>
                           ))}
                         </ul>
                       </div>
@@ -714,26 +651,20 @@ export function RapportsModifsConsultant() {
                 </div>
 
                 <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-2 line-clamp-2">
-                    {rapport.name}
-                  </h3>
+                  <h3 className="font-semibold text-lg mb-2 line-clamp-2">{rapport.name}</h3>
 
                   <div className="space-y-2 mb-4 text-sm">
                     <div>
-                      <span className="font-medium">Adhérent:</span>{" "}
-                      {rapport.to}
+                      <span className="font-medium">Adhérent:</span> {rapport.to}
                     </div>
                     <div>
-                      <span className="font-medium">Catégorie:</span>{" "}
-                      {rapport.category}
+                      <span className="font-medium">Catégorie:</span> {rapport.category}
                     </div>
                     <div>
-                      <span className="font-medium">Résidence:</span>{" "}
-                      {rapport.residency}
+                      <span className="font-medium">Résidence:</span> {rapport.residency}
                     </div>
                     <div>
-                      <span className="font-medium">Localisation:</span>{" "}
-                      {rapport.localisation}
+                      <span className="font-medium">Localisation:</span> {rapport.localisation}
                     </div>
 
                     <div className="flex items-center text-amber-700 font-medium">
@@ -748,8 +679,8 @@ export function RapportsModifsConsultant() {
                         <AlertCircle className="h-4 w-4 mr-1" /> Remarques:
                       </h4>
                       <ul className="list-disc pl-5 text-sm text-amber-700">
-                        {rapport.errors.map((error, idx) => (
-                          <li key={idx}>{error}</li>
+                        {rapport.errors.map((error) => (
+                          <li key={error}>{error}</li>
                         ))}
                       </ul>
                     </div>
@@ -780,8 +711,7 @@ export function RapportsModifsConsultant() {
           <AlertDialogHeader>
             <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action est irréversible et supprimera définitivement le
-              rapport.
+              Cette action est irréversible et supprimera définitivement le rapport.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -804,14 +734,11 @@ export function RapportsModifsConsultant() {
           <AlertDialogHeader>
             <AlertDialogTitle>Envoyer la relance</AlertDialogTitle>
             <AlertDialogDescription>
-              Un email de relance sera envoyé au consultant. Voulez-vous
-              continuer?
+              Un email de relance sera envoyé au consultant. Voulez-vous continuer?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel
-              onClick={() => setConfirmAction({ type: "", rapportId: null })}
-            >
+            <AlertDialogCancel onClick={() => setConfirmAction({ type: "", rapportId: null })}>
               Annuler
             </AlertDialogCancel>
             <AlertDialogAction
@@ -834,35 +761,31 @@ export function RapportsModifsConsultant() {
           <div className="py-4">
             <RadioGroup
               value={relanceAction.choix}
-              onValueChange={(value) =>
-                setRelanceAction((prev) => ({ ...prev, choix: value }))
-              }
+              onValueChange={(value) => setRelanceAction((prev) => ({ ...prev, choix: value }))}
               className="space-y-4"
             >
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="nouvelle" id="nouvelle" />
                 <div className="flex flex-col space-y-2">
-                  <Label
-                    htmlFor="nouvelle"
-                    className="font-medium"
-                  >{`Définir une nouvelle date de relance`}</Label>
+                  <Label htmlFor="nouvelle" className="font-medium">
+                    Définir une nouvelle date de relance
+                  </Label>
 
                   <div className="flex flex-col space-y-2 ml-1">
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
                           variant="outline"
-                          className={`w-full justify-start text-left font-normal ${relanceAction.choix !== "nouvelle"
-                              ? "opacity-50"
-                              : ""
-                            }`}
+                          className={`w-full justify-start text-left font-normal ${
+                            relanceAction.choix !== "nouvelle" ? "opacity-50" : ""
+                          }`}
                           disabled={relanceAction.choix !== "nouvelle"}
                         >
                           <Calendar className="mr-2 h-4 w-4" />
                           {relanceAction.date
                             ? format(relanceAction.date, "dd MMMM yyyy", {
-                              locale: fr,
-                            })
+                                locale: fr,
+                              })
                             : "Sélectionner une date"}
                         </Button>
                       </PopoverTrigger>
@@ -870,9 +793,7 @@ export function RapportsModifsConsultant() {
                         <CalendarComponent
                           mode="single"
                           selected={relanceAction.date}
-                          onSelect={(date) =>
-                            setRelanceAction((prev) => ({ ...prev, date }))
-                          }
+                          onSelect={(date) => setRelanceAction((prev) => ({ ...prev, date }))}
                           initialFocus
                           disabled={(date) => date < new Date()}
                         />
@@ -883,7 +804,7 @@ export function RapportsModifsConsultant() {
                         `La relance sera programmée pour le ${format(
                           relanceAction.date,
                           "dd MMMM yyyy",
-                          { locale: fr }
+                          { locale: fr },
                         )}`}
                     </div>
                   </div>
@@ -893,10 +814,9 @@ export function RapportsModifsConsultant() {
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="annuler" id="annuler" />
                 <div>
-                  <Label
-                    htmlFor="annuler"
-                    className="font-medium"
-                  >{`Supprimer la date de relance`}</Label>
+                  <Label htmlFor="annuler" className="font-medium">
+                    Supprimer la date de relance
+                  </Label>
                   <p className="text-sm text-gray-500 mt-1">
                     Cette action annule complètement la relance programmée.
                   </p>
@@ -906,11 +826,7 @@ export function RapportsModifsConsultant() {
           </div>
 
           <DialogFooter className="sm:justify-end">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setRelanceDialogOpen(false)}
-            >
+            <Button type="button" variant="secondary" onClick={() => setRelanceDialogOpen(false)}>
               Annuler
             </Button>
             <Button
@@ -922,9 +838,7 @@ export function RapportsModifsConsultant() {
                   : "bg-blue-600 hover:bg-blue-700"
               }
             >
-              {relanceAction.choix === "annuler"
-                ? "Supprimer la relance"
-                : "Enregistrer la date"}
+              {relanceAction.choix === "annuler" ? "Supprimer la relance" : "Enregistrer la date"}
             </Button>
           </DialogFooter>
         </DialogContent>

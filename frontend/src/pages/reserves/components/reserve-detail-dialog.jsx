@@ -1,13 +1,3 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { getApiErrorMessage } from "@/utils/api-error";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Accordion,
   AccordionContent,
@@ -16,11 +6,21 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getApiErrorMessage } from "@/utils/api-error";
 import { AlertCircle, RefreshCcw } from "lucide-react";
-import { RESERVE_STATUS_LABELS, VERIFIED_STATUS_HINT } from "../shared/status-labels";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchAppareilReserves } from "../shared/reserves-api";
+import { RESERVE_STATUS_LABELS, VERIFIED_STATUS_HINT } from "../shared/status-labels";
 import { ReserveLinesTable } from "./reserve-lines-table";
 
 function formatDate(value) {
@@ -187,13 +187,7 @@ function SummaryGrid({ items = [] }) {
  *
  * @param {{open: boolean, onOpenChange: Function, mode: "visite"|"appareil", row: object|null, viewer: object, viewerLabel: string}} props
  */
-export function ReserveDetailDialog({
-  open,
-  onOpenChange,
-  mode = "visite",
-  row,
-  viewerLabel,
-}) {
+export function ReserveDetailDialog({ open, onOpenChange, mode = "visite", row, viewerLabel }) {
   const isAppareil = mode === "appareil";
   const numInstallation = row?.numInstallation ?? null;
 
@@ -210,7 +204,7 @@ export function ReserveDetailDialog({
     if (open) {
       setActiveTab("contrat");
     }
-  }, [open, row]);
+  }, [open]);
 
   const loadAppareil = useCallback(async () => {
     if (!isAppareil) {
@@ -257,14 +251,11 @@ export function ReserveDetailDialog({
 
   const contratColumns = useMemo(() => buildLineColumns({ type: "contrat" }), []);
   const proprietaireColumns = useMemo(() => buildLineColumns({ type: "proprietaire" }), []);
-  const appareilColumns = useMemo(
-    () => buildLineColumns({ type: null, includeType: true }),
-    [],
-  );
+  const appareilColumns = useMemo(() => buildLineColumns({ type: null, includeType: true }), []);
 
   const title = isAppareil
     ? row?.numInstallation
-      ? "Appareil n° " + row.numInstallation
+      ? `Appareil n° ${row.numInstallation}`
       : "Appareil sans numéro"
     : row?.residency || "Détail de la visite";
 
@@ -303,11 +294,8 @@ export function ReserveDetailDialog({
       [row?.adresse, row?.suiteAdresse, row?.ville, row?.cp].filter(Boolean).join(" ") || "—",
     ],
     ["Visites", row?.visites ?? appareilState.total ?? 0],
-    ["Réserves contrat", (row?.nbContratLevees || 0) + " / " + (row?.nbContrat || 0) + " levées"],
-    [
-      "Devis propriétaire",
-      (row?.nbDevisEmis || 0) + " / " + (row?.nbProprietaire || 0) + " émis",
-    ],
+    ["Réserves contrat", `${row?.nbContratLevees || 0} / ${row?.nbContrat || 0} levées`],
+    ["Devis propriétaire", `${row?.nbDevisEmis || 0} / ${row?.nbProprietaire || 0} émis`],
     ["Périmètre", viewerLabel || "—"],
   ];
 
@@ -379,7 +367,7 @@ export function ReserveDetailDialog({
                               <div className="font-medium">{formatDate(visit.dateVisite)}</div>
                               <div className="text-xs font-normal text-muted-foreground">
                                 {[
-                                  visit.exercice ? "Exercice " + visit.exercice : null,
+                                  visit.exercice ? `Exercice ${visit.exercice}` : null,
                                   visit.typeDeDiag,
                                 ]
                                   .filter(Boolean)
@@ -396,9 +384,7 @@ export function ReserveDetailDialog({
                           <ReserveLinesTable
                             columns={appareilColumns}
                             rows={[...contrat, ...proprietaire]}
-                            getRowKey={(line, index) =>
-                              String(visit._id) + "-" + line.type + "-" + index
-                            }
+                            getRowKey={(line, index) => `${visit._id}-${line.type}-${index}`}
                             emptyMessage="Aucune réserve pour cette visite."
                           />
                         </AccordionContent>
@@ -424,7 +410,7 @@ export function ReserveDetailDialog({
                   <ReserveLinesTable
                     columns={contratColumns}
                     rows={contratLines}
-                    getRowKey={(_line, index) => "contrat-" + index}
+                    getRowKey={(_line, index) => `contrat-${index}`}
                     emptyMessage="Aucune réserve contrat."
                   />
                 </TabsContent>
@@ -433,7 +419,7 @@ export function ReserveDetailDialog({
                   <ReserveLinesTable
                     columns={proprietaireColumns}
                     rows={proprietaireLines}
-                    getRowKey={(_line, index) => "proprietaire-" + index}
+                    getRowKey={(_line, index) => `proprietaire-${index}`}
                     emptyMessage="Aucune réserve propriétaire."
                   />
                 </TabsContent>

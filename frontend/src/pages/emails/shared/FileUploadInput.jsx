@@ -1,7 +1,7 @@
-import React, { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { PaperclipIcon, Upload, X, FileIcon, File } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { File, FileIcon, PaperclipIcon, Upload, X } from "lucide-react";
+import React, { useRef, useState } from "react";
 
 export const FileUploadInput = ({ onUpload }) => {
   const fileInputRef = useRef(null);
@@ -108,14 +108,14 @@ export const FileUploadInput = ({ onUpload }) => {
         onDragOver={handleDrag}
         onDrop={handleDrop}
         onClick={handleClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleClick();
+          }
+        }}
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          onChange={handleChange}
-          className="hidden"
-        />
+        <input ref={fileInputRef} type="file" multiple onChange={handleChange} className="hidden" />
 
         {uploading ? (
           <div className="space-y-2">
@@ -129,9 +129,7 @@ export const FileUploadInput = ({ onUpload }) => {
             <p className="text-sm font-medium">
               Glissez-déposez des fichiers ou cliquez pour parcourir
             </p>
-            <p className="text-xs text-gray-500">
-              PNG, JPG, PDF, DOCX, XLSX (max 30 MB)
-            </p>
+            <p className="text-xs text-gray-500">PNG, JPG, PDF, DOCX, XLSX (max 30 MB)</p>
           </div>
         )}
       </div>
@@ -144,13 +142,7 @@ export const FilePreview = ({ file, onDelete }) => {
     const extension = file.name.split(".").pop().toLowerCase();
 
     if (file.type.startsWith("image/")) {
-      return (
-        <img
-          src={file.dataUrl}
-          alt={file.name}
-          className="w-8 h-8 object-cover rounded"
-        />
-      );
+      return <img src={file.dataUrl} alt={file.name} className="w-8 h-8 object-cover rounded" />;
     }
 
     switch (extension) {
@@ -182,6 +174,7 @@ export const FilePreview = ({ file, onDelete }) => {
         </div>
       </div>
       <button
+        type="button"
         onClick={() => onDelete(file.id)}
         className="p-1.5 hover:bg-red-50 rounded-full text-red-500 hover:text-red-700"
       >

@@ -1,11 +1,5 @@
-export const AliasList = ({
-  aliases,
-  userId,
-  expandedAliases,
-  setExpandedAliases,
-}) => {
-  if (!aliases || aliases.length === 0)
-    return <span className="text-gray-400 text-xs">-</span>;
+export const AliasList = ({ aliases, userId, expandedAliases, setExpandedAliases }) => {
+  if (!aliases || aliases.length === 0) return <span className="text-gray-400 text-xs">-</span>;
 
   const isExpanded = expandedAliases[userId];
   const visibleAliases = isExpanded ? aliases : aliases.slice(0, 3);
@@ -14,9 +8,9 @@ export const AliasList = ({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {visibleAliases.map((alias, index) => (
+        {visibleAliases.map((alias) => (
           <span
-            key={index}
+            key={alias}
             className="px-2.5 py-1 bg-purple-50 text-purple-700 rounded-md text-xs font-medium border border-purple-200 shadow-sm"
           >
             {alias}
@@ -25,6 +19,7 @@ export const AliasList = ({
       </div>
       {hiddenCount > 0 && (
         <button
+          type="button"
           onClick={() =>
             setExpandedAliases((prev) => ({
               ...prev,
@@ -41,6 +36,7 @@ export const AliasList = ({
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
+                <title>Voir moins d'alias</title>
                 <path
                   fillRule="evenodd"
                   d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z"
@@ -57,6 +53,7 @@ export const AliasList = ({
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
+                <title>Voir plus d'alias</title>
                 <path
                   fillRule="evenodd"
                   d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"

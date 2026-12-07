@@ -27,7 +27,7 @@ const PageBanner = ({
           <div
             className={`absolute inset-0 bg-cover bg-center ${bgOpacity}`}
             style={{ backgroundImage: `url('${bgImage}')` }}
-          ></div>
+          />
         </motion.div>
       )}
       <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -37,9 +37,7 @@ const PageBanner = ({
           transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
           className="flex items-center gap-3 mb-4"
         >
-          <span
-            className={`${subtitleColor} text-xs font-bold tracking-[0.3em] uppercase`}
-          >
+          <span className={`${subtitleColor} text-xs font-bold tracking-[0.3em] uppercase`}>
             {subtitle}
           </span>
         </motion.div>

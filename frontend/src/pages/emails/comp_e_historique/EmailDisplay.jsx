@@ -1,13 +1,13 @@
-import React, { useEffect, useRef } from "react";
+import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { FileText, Eye, Inbox, EyeOff } from "lucide-react";
-import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Button } from "@/components/ui/button";
-import * as Tooltip from "@radix-ui/react-tooltip";
+import { Eye, EyeOff, FileText, Inbox } from "lucide-react";
+import React, { useEffect, useRef } from "react";
 
 export const EmailDisplay = ({ email }) => {
   const iframeRef = useRef(null);
@@ -16,9 +16,8 @@ export const EmailDisplay = ({ email }) => {
     // Fonction pour ajuster la hauteur de l'iframe au contenu
     const resizeIframe = () => {
       const iframe = iframeRef.current;
-      if (iframe && iframe.contentWindow) {
-        iframe.style.height =
-          iframe.contentWindow.document.body.scrollHeight + "px";
+      if (iframe?.contentWindow) {
+        iframe.style.height = `${iframe.contentWindow.document.body.scrollHeight}px`;
       }
     };
 
@@ -33,7 +32,7 @@ export const EmailDisplay = ({ email }) => {
         iframe.onload = null;
       }
     };
-  }, [email]);
+  }, []);
 
   if (!email) {
     return (
@@ -42,25 +41,22 @@ export const EmailDisplay = ({ email }) => {
         <p className="text-lg font-medium text-slate-500">
           Sélectionnez un email pour afficher son contenu.
         </p>
-        <p className="text-sm text-slate-400 mt-1">
-          Les détails de l'email s'afficheront ici.
-        </p>
+        <p className="text-sm text-slate-400 mt-1">Les détails de l'email s'afficheront ici.</p>
       </div>
     );
   }
 
   const emailBodyContent =
-    email.body ||
-    "<p style='color:#666; font-style:italic;'>Aucun contenu de message.</p>";
+    email.body || "<p style='color:#666; font-style:italic;'>Aucun contenu de message.</p>";
 
   // Fonction pour diviser les adresses en badges
   const renderEmailAddresses = (addresses) => {
     if (!addresses) return null;
     const addressArray = addresses.split(/[,;]\s*/).filter((a) => a.trim());
 
-    return addressArray.map((address, index) => (
+    return addressArray.map((address) => (
       <Badge
-        key={index}
+        key={address.trim()}
         variant="outline"
         className="mr-1.5 mb-1.5 py-0.5 border-slate-300 bg-slate-50 text-slate-700 text-xs"
       >
@@ -80,13 +76,9 @@ export const EmailDisplay = ({ email }) => {
             <span>
               Envoyé le:{" "}
               {email.createdAt &&
-                format(
-                  new Date(email.createdAt),
-                  "eeee dd MMMM yyyy 'à' HH:mm",
-                  {
-                    locale: fr,
-                  }
-                )}
+                format(new Date(email.createdAt), "eeee dd MMMM yyyy 'à' HH:mm", {
+                  locale: fr,
+                })}
             </span>
             <span className="mx-2 text-slate-400">•</span>
             <span className="font-medium text-slate-600">
@@ -105,17 +97,13 @@ export const EmailDisplay = ({ email }) => {
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
             <div className="font-medium text-sm text-slate-600">À:</div>
-            <div className="flex flex-wrap">
-              {renderEmailAddresses(email.to)}
-            </div>
+            <div className="flex flex-wrap">{renderEmailAddresses(email.to)}</div>
           </div>
 
           {email.cc ? (
             <div className="space-y-1">
               <div className="font-medium text-sm text-slate-600">Cc:</div>
-              <div className="flex flex-wrap">
-                {renderEmailAddresses(email.cc)}
-              </div>
+              <div className="flex flex-wrap">{renderEmailAddresses(email.cc)}</div>
             </div>
           ) : (
             <div className="space-y-1">
@@ -145,9 +133,7 @@ export const EmailDisplay = ({ email }) => {
         <Separator className="bg-slate-200" />
 
         <section className="mt-3">
-          <div className="font-medium text-sm text-slate-600 mb-3">
-            Contenu du message
-          </div>
+          <div className="font-medium text-sm text-slate-600 mb-3">Contenu du message</div>
           <div className="border border-slate-200 rounded-md bg-white shadow-sm hover:shadow-md transition-shadow p-0.5">
             <iframe
               ref={iframeRef}
@@ -225,9 +211,7 @@ export const EmailDisplay = ({ email }) => {
             <ul className="space-y-2">
               {email.attachments.map((attachment) => (
                 <li
-                  key={
-                    attachment._id || Math.random().toString(36).substring(7)
-                  }
+                  key={attachment._id || Math.random().toString(36).substring(7)}
                   className="p-2.5 border border-slate-200 rounded-md bg-slate-50/70 hover:bg-slate-100/60 flex items-center justify-between text-sm transition-colors shadow-sm hover:shadow-md hover:border-blue-300"
                 >
                   <div className="flex-1 min-w-0 pr-2">
@@ -238,9 +222,7 @@ export const EmailDisplay = ({ email }) => {
                       <FileText className="w-3.5 h-3.5 inline mr-1.5 text-slate-500" />
                       {attachment.filename}
                     </p>
-                    <p className="text-xs text-slate-500 ml-5">
-                      {attachment.contentType}
-                    </p>
+                    <p className="text-xs text-slate-500 ml-5">{attachment.contentType}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {attachment.contentType === "application/pdf" ? (

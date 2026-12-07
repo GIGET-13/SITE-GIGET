@@ -1,7 +1,7 @@
-import { Navigate, useLocation } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import { resolveAuthUser } from "@/utils/auth-kit";
 import { resolveGigetHomeRoute } from "@/components/forms/auth/login/conf/handle-submit";
+import { resolveAuthUser } from "@/utils/auth-kit";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import { Navigate, useLocation } from "react-router-dom";
 
 /**
  * Garde de rôle au niveau des routes `/admin/*`.
@@ -24,9 +24,7 @@ export default function RequireRole({ allowedRoles = [], children }) {
 
   const role = user.role;
   const isAllowed =
-    Array.isArray(allowedRoles) &&
-    allowedRoles.length > 0 &&
-    allowedRoles.includes(role);
+    Array.isArray(allowedRoles) && allowedRoles.length > 0 && allowedRoles.includes(role);
 
   if (isAllowed) {
     return children;
@@ -35,8 +33,7 @@ export default function RequireRole({ allowedRoles = [], children }) {
   // Renvoi vers la page d'accueil du rôle, en évitant une boucle si cette
   // page est elle-même interdite.
   const home = resolveGigetHomeRoute(role);
-  const target =
-    home && home !== location.pathname ? home : "/portail";
+  const target = home && home !== location.pathname ? home : "/portail";
 
   return <Navigate to={target} replace state={{ from: location }} />;
 }

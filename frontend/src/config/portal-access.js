@@ -22,7 +22,7 @@ const API_GIGET_EXCEPTION_USERNAMES = new Set([
   "paca_ascenseurs",
   "l'ascensoriste",
   "kone",
-  "unicil"
+  "unicil",
 ]);
 
 const VIAEDOMO_ALLOWED_ROLES = new Set([
@@ -49,7 +49,9 @@ const GIGET_ALLOWED_ROLES = new Set([
 const API_GIGET_ALLOWED_ROLES = new Set(["Administrateur", "Consultant"]);
 
 function normalizeUsername(username) {
-  return String(username || "").trim().toLowerCase();
+  return String(username || "")
+    .trim()
+    .toLowerCase();
 }
 
 /**
@@ -59,10 +61,15 @@ function normalizeUsername(username) {
  * @param {string} username
  * @returns {boolean}
  */
-export function isViaedomoOnlyAccount(role, username) {
+function isViaedomoOnlyAccount(role, username) {
   return (
-    String(role || "").trim().toUpperCase() === VIAEDOMO_ONLY_ROLE ||
-    String(username || "").trim().toUpperCase().startsWith("TEMP-")
+    String(role || "")
+      .trim()
+      .toUpperCase() === VIAEDOMO_ONLY_ROLE ||
+    String(username || "")
+      .trim()
+      .toUpperCase()
+      .startsWith("TEMP-")
   );
 }
 
@@ -89,25 +96,7 @@ export function resolvePortalPermissions(role, username) {
   return {
     [PORTAL_KEYS.GIGET]: GIGET_ALLOWED_ROLES.has(normalizedRole),
     [PORTAL_KEYS.VIAEDOMO]: VIAEDOMO_ALLOWED_ROLES.has(normalizedRole),
-    [PORTAL_KEYS.API_GIGET]:
-      API_GIGET_ALLOWED_ROLES.has(normalizedRole) || hasApiException,
-  };
-}
-
-/**
- * Normalise un bloc `portalAccess` reçu du backend (SSO) ou reconstruit
- * localement, en garantissant un objet complet et booléen.
- *
- * @param {{[key: string]: unknown}|null|undefined} raw
- * @returns {{giget: boolean, viaedomo: boolean, apiGiget: boolean}|null}
- */
-export function normalizePortalAccess(raw) {
-  if (!raw || typeof raw !== "object") return null;
-
-  return {
-    [PORTAL_KEYS.GIGET]: raw[PORTAL_KEYS.GIGET] === true,
-    [PORTAL_KEYS.VIAEDOMO]: raw[PORTAL_KEYS.VIAEDOMO] === true,
-    [PORTAL_KEYS.API_GIGET]: raw[PORTAL_KEYS.API_GIGET] === true,
+    [PORTAL_KEYS.API_GIGET]: API_GIGET_ALLOWED_ROLES.has(normalizedRole) || hasApiException,
   };
 }
 

@@ -49,7 +49,9 @@ function safeParse(value) {
 }
 
 function normalizeUsername(username) {
-  return String(username || "").trim().toLowerCase();
+  return String(username || "")
+    .trim()
+    .toLowerCase();
 }
 
 /**

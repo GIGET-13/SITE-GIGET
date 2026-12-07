@@ -1,30 +1,25 @@
-import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import useSignOut from "react-auth-kit/hooks/useSignOut";
 import { toast } from "@/components/toast";
 import { resolveAuthUser } from "@/utils/auth-kit";
+import React, { useEffect } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import useSignOut from "react-auth-kit/hooks/useSignOut";
+import { useNavigate } from "react-router-dom";
 
 import {
-  Users,
+  ClipboardList,
   FileCheck,
   FileClock,
   FileWarning,
+  History,
   MailCheck,
   MailWarning,
-  History,
-  ClipboardList,
+  Users,
 } from "lucide-react";
 
 import { NavMain } from "@/components/layouts/main-layout/ui/nav-main";
 import { UserCard } from "@/components/layouts/main-layout/ui/user-card";
+import { Sidebar, SidebarContent, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
 import { resolvePortalAccessForUser } from "@/config/portal-access";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarRail,
-} from "@/components/ui/sidebar";
 
 export function AppSidebar(props) {
   // Récupère l'utilisateur auth
@@ -128,13 +123,7 @@ export function AppSidebar(props) {
       title: "Réserves",
       url: "/admin/reserves",
       icon: ClipboardList,
-      allowedRoles: [
-        "Administrateur",
-        "Consultant",
-        "Adhérent",
-        "Prestataire",
-        "Sous-Prestataire",
-      ],
+      allowedRoles: ["Administrateur", "Consultant", "Adhérent", "Prestataire", "Sous-Prestataire"],
     },
   ];
 

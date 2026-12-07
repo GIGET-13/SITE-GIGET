@@ -1,4 +1,3 @@
-import React, { useMemo, useState } from "react";
 import {
   Table,
   TableBody,
@@ -7,8 +6,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { SortAsc, SortDesc } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SortAsc, SortDesc } from "lucide-react";
+import React, { useMemo, useState } from "react";
 
 function isEmptyValue(value) {
   return value === null || value === undefined || value === "";
@@ -62,9 +62,7 @@ export function ReserveLinesTable({
     const getValue = column.sortValue || ((row) => row[column.key]);
     const factor = sortConfig.direction === "asc" ? 1 : -1;
 
-    return [...rows].sort(
-      (left, right) => factor * compareValues(getValue(left), getValue(right)),
-    );
+    return [...rows].sort((left, right) => factor * compareValues(getValue(left), getValue(right)));
   }, [columns, rows, sortConfig]);
 
   const toggleSort = (key) => {
@@ -110,10 +108,7 @@ export function ReserveLinesTable({
         </TableHeader>
         <TableBody>
           {sortedRows.map((row, index) => (
-            <TableRow
-              key={getRowKey ? getRowKey(row, index) : index}
-              className="hover:bg-muted/50"
-            >
+            <TableRow key={getRowKey ? getRowKey(row, index) : index} className="hover:bg-muted/50">
               {columns.map((column) => (
                 <TableCell
                   key={column.key}

@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
-  "entry": ["service.js"],
-  "project": ["src/**/*.js"]
+  "entry": ["src/**/__tests__/**/*.{js,mjs}", "scripts/*.mjs", "scripts/fixtures/*.mjs"],
+  "project": ["src/**/*.{js,mjs}", "scripts/**/*.mjs"],
+  "ignoreBinaries": ["chcp"]
 }

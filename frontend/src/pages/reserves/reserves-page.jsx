@@ -1,19 +1,19 @@
-import React, { useMemo, useState } from "react";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import { resolveAuthUser } from "@/utils/auth-kit";
 import { Datatable } from "@/components/datatable/datatable";
-import { SelectionProvider } from "@/context/datatable/selection-context";
+import { ExtensionRenderer } from "@/components/datatable/renderers/extension-renderer";
 import {
   SelectionHeaderRenderer,
   SelectionRenderer,
 } from "@/components/datatable/renderers/selection-renderer";
-import { ExtensionRenderer } from "@/components/datatable/renderers/extension-renderer";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SelectionProvider } from "@/context/datatable/selection-context";
+import { resolveAuthUser } from "@/utils/auth-kit";
 import { Eye, RefreshCcw, ShieldAlert } from "lucide-react";
+import React, { useCallback, useMemo, useState } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { ReserveBulkActions } from "./components/reserve-actions";
 import { ReserveDetailDialog } from "./components/reserve-detail-dialog";
 import { ReserveFilterBar } from "./components/reserve-filter-bar";
@@ -116,9 +116,9 @@ export function ReservesPage() {
 
   const current = activeTab === "appareils" ? appareilReserves : visitReserves;
 
-  const openDetail = (row, mode) => {
+  const openDetail = useCallback((row, mode) => {
     setDetail({ open: true, mode, row });
-  };
+  }, []);
 
   const visitColumns = useMemo(
     () => [
@@ -162,7 +162,9 @@ export function ReservesPage() {
         render: (value, row) => (
           <div className="whitespace-normal break-words text-sm">
             <div>{value || "—"}</div>
-            {row.suiteAdresse ? <div className="text-muted-foreground">{row.suiteAdresse}</div> : null}
+            {row.suiteAdresse ? (
+              <div className="text-muted-foreground">{row.suiteAdresse}</div>
+            ) : null}
             <div className="text-xs text-muted-foreground">
               {[row.cp, row.ville].filter(Boolean).join(" ")}
             </div>
@@ -269,7 +271,7 @@ export function ReservesPage() {
         ),
       },
     ],
-    [],
+    [openDetail],
   );
 
   const appareilColumns = useMemo(
@@ -316,7 +318,9 @@ export function ReservesPage() {
         render: (value, row) => (
           <div className="whitespace-normal break-words text-sm">
             <div>{value || "—"}</div>
-            {row.suiteAdresse ? <div className="text-muted-foreground">{row.suiteAdresse}</div> : null}
+            {row.suiteAdresse ? (
+              <div className="text-muted-foreground">{row.suiteAdresse}</div>
+            ) : null}
             <div className="text-xs text-muted-foreground">
               {[row.cp, row.ville].filter(Boolean).join(" ")}
             </div>
@@ -409,7 +413,7 @@ export function ReservesPage() {
         ),
       },
     ],
-    [],
+    [openDetail],
   );
 
   if (!auth?._id) {

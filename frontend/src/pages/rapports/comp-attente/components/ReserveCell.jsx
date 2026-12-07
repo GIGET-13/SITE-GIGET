@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
 
 /** Nombre de lignes affichées quand la cellule est repliée. */
 const COLLAPSED_LINES = 3;
@@ -48,7 +48,11 @@ export const ReserveCell = ({ row }) => {
       );
     }
 
-    return <span className="text-xs text-muted-foreground" title={message}>—</span>;
+    return (
+      <span className="text-xs text-muted-foreground" title={message}>
+        —
+      </span>
+    );
   }
 
   const synced = status === "synced";
@@ -111,7 +115,9 @@ export const ReserveCell = ({ row }) => {
         </div>
       ) : (
         <span className="text-xs text-muted-foreground" title={message}>
-          {totalLines > 0 ? `${totalLines} réserve(s) — détail en cours de chargement` : message || "Réserves détectées"}
+          {totalLines > 0
+            ? `${totalLines} réserve(s) — détail en cours de chargement`
+            : message || "Réserves détectées"}
         </span>
       )}
     </div>

@@ -1,21 +1,4 @@
 import { Datatable } from "@/components/datatable/datatable";
-import { useRapportsData } from "./comp-attente/hooks/useRapportsData";
-import { ScanButton } from "./comp-attente/components/ScanButton";
-import { InfoBanner } from "./comp-attente/components/InfoBanner";
-import { ScanDialog } from "./comp-attente/components/ScanDialog";
-import { tableColumns as initialTableColumns } from "./comp-attente/config/tableColumns"; // Renommer pour modification
-import { filterConfig } from "./comp-attente/config/filterConfig";
-import { ScanContext } from "./comp-attente/context/ScanContext";
-import { useCallback, useState, useMemo, useEffect } from "react";
-import axios from "axios";
-import { getApiErrorMessage } from "@/utils/api-error";
-import { RapportsContext } from "./comp-attente/config/tableColumns";
-import { RapportEditDialog } from "./comp-attente/components/RapportEditDialog";
-import { useSelection } from "@/context/datatable/selection-context";
-import { Button } from "@/components/ui/button";
-import { SelectItem } from "@/components/ui/select";
-import { Trash2, FileIcon, RefreshCw } from "lucide-react"; // Ajouter FileIcon ici
-import { SelectionProvider } from "@/context/datatable/selection-context";
 import { toast } from "@/components/toast";
 import {
   AlertDialog,
@@ -27,6 +10,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { SelectItem } from "@/components/ui/select";
+import { useSelection } from "@/context/datatable/selection-context";
+import { SelectionProvider } from "@/context/datatable/selection-context";
+import { getApiErrorMessage } from "@/utils/api-error";
+import axios from "axios";
+import { FileIcon, RefreshCw, Trash2 } from "lucide-react"; // Ajouter FileIcon ici
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { InfoBanner } from "./comp-attente/components/InfoBanner";
+import { RapportEditDialog } from "./comp-attente/components/RapportEditDialog";
+import { ScanButton } from "./comp-attente/components/ScanButton";
+import { ScanDialog } from "./comp-attente/components/ScanDialog";
+import { filterConfig } from "./comp-attente/config/filterConfig";
+import { tableColumns as initialTableColumns } from "./comp-attente/config/tableColumns"; // Renommer pour modification
+import { RapportsContext } from "./comp-attente/config/tableColumns";
+import { ScanContext } from "./comp-attente/context/ScanContext";
+import { useRapportsData } from "./comp-attente/hooks/useRapportsData";
 
 // Définition de RapportsEnAttenteContent en dehors de RapportsEnAttente
 const RapportsEnAttenteContent = (props) => {
@@ -67,22 +67,20 @@ const RapportsEnAttenteContent = (props) => {
 
   const selection = useSelection();
   const selectedRows =
-    selection && Array.isArray(selection.selectedRows)
-      ? selection.selectedRows
-      : [];
+    selection && Array.isArray(selection.selectedRows) ? selection.selectedRows : [];
   const clearSelection =
     selection && typeof selection.clearSelection === "function"
       ? selection.clearSelection
-      : () => { };
+      : () => {};
 
   const selectedRapports = useMemo(
     () => rapports.filter((r) => selectedRows.includes(r._id)),
-    [rapports, selectedRows]
+    [rapports, selectedRows],
   );
 
   const renderQuickBadges = (extensions) => {
     if (!extensions || extensions.length === 0) return null;
-    return extensions.map((ext, i) => {
+    return extensions.map((ext) => {
       const lowerExt = ext.toLowerCase();
       let badgeClass = "bg-gray-600 text-white"; // Default
       if (lowerExt === "pdf") {
@@ -92,7 +90,7 @@ const RapportsEnAttenteContent = (props) => {
       }
       return (
         <span
-          key={i}
+          key={ext}
           className={`inline-block rounded px-2 py-0.5 text-xs font-semibold mr-1 ${badgeClass}`}
         >
           {ext.toUpperCase()}
@@ -106,7 +104,7 @@ const RapportsEnAttenteContent = (props) => {
     if (selectedRows.length === 0) {
       // Filtrer pour obtenir tous les rapports en attente (status 0) à l'exception de celui qu'on vient de traiter
       const allPendingRapports = rapports.filter(
-        (r) => r.status === 0 && r._id !== processedRapportId
+        (r) => r.status === 0 && r._id !== processedRapportId,
       );
 
       if (allPendingRapports.length > 0) {
@@ -123,9 +121,7 @@ const RapportsEnAttenteContent = (props) => {
 
     // Traitement des rapports sélectionnés
     const selectedRapportsIds = rapports
-      .filter(
-        (r) => selectedRows.includes(r._id) && r._id !== processedRapportId
-      )
+      .filter((r) => selectedRows.includes(r._id) && r._id !== processedRapportId)
       .map((r) => r._id);
 
     if (selectedRapportsIds.length > 0) {
@@ -146,9 +142,7 @@ const RapportsEnAttenteContent = (props) => {
 
     // Si aucun rapport n'est sélectionné, compter tous les rapports en attente
     if (selectedRows.length === 0) {
-      return rapports.filter(
-        (r) => r.status === 0 && r._id !== rapportPourDialogue._id
-      ).length;
+      return rapports.filter((r) => r.status === 0 && r._id !== rapportPourDialogue._id).length;
     }
 
     // Sinon, compter les rapports sélectionnés restants
@@ -158,9 +152,9 @@ const RapportsEnAttenteContent = (props) => {
   useEffect(() => {
     if (quickDialogOpen) {
       const initial = {};
-      selectedRapports.forEach((r) => {
+      for (const r of selectedRapports) {
         initial[r._id] = "1";
-      });
+      }
       setQuickStatus(initial);
     }
   }, [quickDialogOpen, selectedRapports, setQuickStatus]);
@@ -171,9 +165,9 @@ const RapportsEnAttenteContent = (props) => {
 
   const handleQuickStatusAll = (value) => {
     const all = {};
-    selectedRapports.forEach((r) => {
+    for (const r of selectedRapports) {
       all[r._id] = value;
-    });
+    }
     setQuickStatus(all);
   };
 
@@ -186,10 +180,9 @@ const RapportsEnAttenteContent = (props) => {
     // de produire un échec global silencieux.
     const blockedRapports = [];
     const processableRapports = selectedRapports.filter((r) => {
-      const targetStatus = parseInt(quickStatus[r._id] || "1", 10);
+      const targetStatus = Number.parseInt(quickStatus[r._id] || "1", 10);
       const isValidation = targetStatus === 1 || targetStatus === 3;
-      const needsAssociation =
-        r.reserve_detected === true && r.reserve_sync_status !== "synced";
+      const needsAssociation = r.reserve_detected === true && r.reserve_sync_status !== "synced";
 
       if (isValidation && needsAssociation) {
         blockedRapports.push(r);
@@ -205,17 +198,14 @@ const RapportsEnAttenteContent = (props) => {
       const results = await Promise.allSettled(
         processableRapports.map(async (r) => {
           const payload = {
-            status: parseInt(quickStatus[r._id] || "1", 10), // Assurer une valeur par défaut si quickStatus[r._id] est undefined
+            status: Number.parseInt(quickStatus[r._id] || "1", 10), // Assurer une valeur par défaut si quickStatus[r._id] est undefined
             errors: [], // Le traitement rapide ne gère pas les erreurs pour l'instant
           };
-          return axios.post(
-            `/api/rapports/${r._id}/status`,
-            payload
-          );
-        })
+          return axios.post(`/api/rapports/${r._id}/status`, payload);
+        }),
       );
 
-      results.forEach((result) => {
+      for (const result of results) {
         if (result.status === "fulfilled" && result.value.data.success) {
           successCount++;
         } else {
@@ -223,10 +213,10 @@ const RapportsEnAttenteContent = (props) => {
           // Vous pourriez vouloir logger result.reason ou result.value.data.message ici
           console.error(
             "Erreur lors du traitement d'un rapport:",
-            result.status === "rejected" ? result.reason : result.value.data
+            result.status === "rejected" ? result.reason : result.value.data,
           );
         }
-      });
+      }
 
       if (blockedRapports.length > 0) {
         toast.warn(
@@ -272,8 +262,7 @@ const RapportsEnAttenteContent = (props) => {
       // Ce catch est pour des erreurs globales inattendues (ex: problème réseau avant les requêtes)
       console.error("Erreur critique lors du traitement rapide:", e);
       toast.error("Erreur critique", {
-        description:
-          "Une erreur inattendue est survenue lors du traitement rapide.",
+        description: "Une erreur inattendue est survenue lors du traitement rapide.",
       });
     } finally {
       setQuickLoading(false);
@@ -313,7 +302,7 @@ const RapportsEnAttenteContent = (props) => {
                     // Trouver le premier rapport sélectionné
                     if (selectedRows.length > 0) {
                       const selectedRapportsList = rapports.filter((r) =>
-                        selectedRows.includes(r._id)
+                        selectedRows.includes(r._id),
                       );
                       if (selectedRapportsList.length > 0) {
                         // Stocker la liste complète des rapports sélectionnés pour le traitement
@@ -325,9 +314,7 @@ const RapportsEnAttenteContent = (props) => {
                   variant="default"
                   style={{
                     boxShadow:
-                      selectedRows.length === 0
-                        ? "none"
-                        : "0 2px 8px rgba(22,163,74,0.15)",
+                      selectedRows.length === 0 ? "none" : "0 2px 8px rgba(22,163,74,0.15)",
                   }}
                 >
                   <FileIcon size={18} className="mb-[2px]" />
@@ -371,11 +358,7 @@ const RapportsEnAttenteContent = (props) => {
           remainingCount={remainingCountForDialog}
           onNextRapport={handleProcessNextRapport}
         >
-          <SelectItem
-            value="1"
-            onValueChange={handleQuickStatusAll}
-            className="w-[200px]"
-          >
+          <SelectItem value="1" onValueChange={handleQuickStatusAll} className="w-[200px]">
             Valide sans mail
           </SelectItem>
         </RapportEditDialog>
@@ -442,20 +425,15 @@ export const RapportsEnAttente = () => {
     return await refreshData();
   }, [refreshData]);
 
-  const openDeleteDialog = useCallback(
-    (id) => {
-      setRapportToDeleteId(id);
-      setDeleteDialogOpen(true);
-    },
-    [setRapportToDeleteId, setDeleteDialogOpen]
-  ); // Les setters d'état sont stables
+  const openDeleteDialog = useCallback((id) => {
+    setRapportToDeleteId(id);
+    setDeleteDialogOpen(true);
+  }, []); // Les setters d'état sont stables
 
   const handleConfirmDelete = useCallback(async () => {
     if (!rapportToDeleteId) return;
     try {
-      await axios.delete(
-        `/api/rapports/${rapportToDeleteId}`
-      );
+      await axios.delete(`/api/rapports/${rapportToDeleteId}`);
       toast.success("Supprimé", {
         description: "Le rapport a été supprimé avec succès.",
       });
@@ -463,25 +441,16 @@ export const RapportsEnAttente = () => {
     } catch (error) {
       console.error("Erreur lors de la suppression du rapport :", error);
       toast.error("Erreur", {
-        description:
-          getApiErrorMessage(error) ||
-          "Impossible de supprimer le rapport.",
+        description: getApiErrorMessage(error) || "Impossible de supprimer le rapport.",
       });
     } finally {
       setDeleteDialogOpen(false);
       setRapportToDeleteId(null);
     }
-  }, [
-    rapportToDeleteId,
-    refreshData,
-    setDeleteDialogOpen,
-    setRapportToDeleteId,
-  ]); // Inclure toutes les dépendances
+  }, [rapportToDeleteId, refreshData]); // Les setters d'état sont stables
 
   useEffect(() => {
-    const actionColumnIndex = initialTableColumns.findIndex(
-      (col) => col.key === "actions"
-    );
+    const actionColumnIndex = initialTableColumns.findIndex((col) => col.key === "actions");
 
     if (actionColumnIndex !== -1) {
       const originalRender = initialTableColumns[actionColumnIndex].render;
@@ -493,7 +462,7 @@ export const RapportsEnAttente = () => {
             width: col.width || "md:w-[10%]",
             render: (value, row, context) => (
               <div className="flex items-center gap-1">
-                {originalRender && originalRender(value, row, context)}
+                {originalRender?.(value, row, context)}
                 <Button
                   variant="ghost"
                   size="icon"
@@ -515,11 +484,11 @@ export const RapportsEnAttente = () => {
       setFinalTableColumns(newColumns);
     } else {
       console.warn(
-        "Colonne 'actions' non trouvée dans initialTableColumns. Le bouton Supprimer ne sera pas ajouté."
+        "Colonne 'actions' non trouvée dans initialTableColumns. Le bouton Supprimer ne sera pas ajouté.",
       );
       setFinalTableColumns(initialTableColumns);
     }
-  }, [initialTableColumns, openDeleteDialog]); // Dépend de initialTableColumns (stable) et openDeleteDialog (maintenant stable)
+  }, [openDeleteDialog]); // initialTableColumns est stable et openDeleteDialog est mémoïsé
 
   if (!loaded) {
     return (
@@ -642,8 +611,8 @@ export const RapportsEnAttente = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
               <AlertDialogDescription>
-                Cette action est irréversible et supprimera définitivement le
-                rapport et tous ses fichiers associés.
+                Cette action est irréversible et supprimera définitivement le rapport et tous ses
+                fichiers associés.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

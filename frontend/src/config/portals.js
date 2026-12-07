@@ -29,7 +29,7 @@ export const PORTAL_ORDER = Object.freeze([
  *
  * VIAE DOMO doit **toujours** apparaître en dernier dans la liste.
  */
-export const PORTAL_SWITCH_ORDER = Object.freeze([
+const PORTAL_SWITCH_ORDER = Object.freeze([
   PORTAL_KEYS.GIGET,
   PORTAL_KEYS.API_GIGET,
   PORTAL_KEYS.VIAEDOMO,
@@ -48,13 +48,10 @@ export const GIGET_HUB_URL = String(
  * Accepte aussi `?to=giget` : le retour au back-office du hub, sans ticket
  * (branche locale du relais, voir pages/portails/sso-relay-page.jsx).
  */
-export const SSO_RELAY_PATH = "/sso/relay";
+const SSO_RELAY_PATH = "/sso/relay";
 
 /** Route "Mon espace" : reprise du dernier espace autorisé. */
 export const PORTAL_RESUME_PATH = "/portail";
-
-/** Route de déconnexion du hub (purge la session giget.fr). */
-export const PORTAL_LOGOUT_PATH = "/deconnexion";
 
 /** Route de connexion du hub (destination commune après déconnexion). */
 export const PORTAL_LOGIN_PATH = "/connexion";
@@ -96,7 +93,7 @@ export const PORTALS = Object.freeze({
  */
 export function buildPortalSwitchUrl(targetKey, fromKey = CURRENT_PORTAL) {
   const target = PORTALS[targetKey];
-  if (!target) return GIGET_HUB_URL + "/";
+  if (!target) return `${GIGET_HUB_URL}/`;
 
   if (targetKey === fromKey) {
     return `${target.url}/`;
@@ -118,13 +115,13 @@ export function buildPortalSwitchUrl(targetKey, fromKey = CURRENT_PORTAL) {
 export function resolveSwitchablePortals(portalAccess, currentKey = CURRENT_PORTAL) {
   if (!portalAccess) return [];
 
-  return PORTAL_SWITCH_ORDER.filter(
-    (key) => key !== currentKey && portalAccess[key] === true,
-  ).map((key) => ({
-    key,
-    label: PORTALS[key].label,
-    url: PORTALS[key].url,
-    image: PORTALS[key].image,
-    switchUrl: buildPortalSwitchUrl(key, currentKey),
-  }));
+  return PORTAL_SWITCH_ORDER.filter((key) => key !== currentKey && portalAccess[key] === true).map(
+    (key) => ({
+      key,
+      label: PORTALS[key].label,
+      url: PORTALS[key].url,
+      image: PORTALS[key].image,
+      switchUrl: buildPortalSwitchUrl(key, currentKey),
+    }),
+  );
 }

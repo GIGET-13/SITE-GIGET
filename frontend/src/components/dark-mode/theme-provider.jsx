@@ -1,50 +1,48 @@
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeProviderContext = createContext({
-    theme: "system",
-    setTheme: () => null,
-})
+  theme: "system",
+  setTheme: () => null,
+});
 
 export function ThemeProvider({ children, defaultTheme = "system", storageKey = "vite-ui-theme" }) {
-    const [theme, setTheme] = useState(() => {
-        return localStorage.getItem(storageKey) || defaultTheme
-    })
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem(storageKey) || defaultTheme;
+  });
 
-    useEffect(() => {
-        const root = document.documentElement
+  useEffect(() => {
+    const root = document.documentElement;
 
-        // ⚠️ Ne rien appliquer si on est sur la page de login
-        if (root.hasAttribute("data-login-page")) return
+    // ⚠️ Ne rien appliquer si on est sur la page de login
+    if (root.hasAttribute("data-login-page")) return;
 
-        root.classList.remove("light", "dark")
+    root.classList.remove("light", "dark");
 
-        if (theme === "system") {
-            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-            root.classList.add(systemTheme)
-        } else {
-            root.classList.add(theme)
-        }
-    }, [theme])
-
-    const value = {
-        theme,
-        setTheme: (newTheme) => {
-            localStorage.setItem(storageKey, newTheme)
-            setTheme(newTheme)
-        },
+    if (theme === "system") {
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      root.classList.add(systemTheme);
+    } else {
+      root.classList.add(theme);
     }
+  }, [theme]);
 
-    return (
-        <ThemeProviderContext.Provider value={value}>
-            {children}
-        </ThemeProviderContext.Provider>
-    )
+  const value = {
+    theme,
+    setTheme: (newTheme) => {
+      localStorage.setItem(storageKey, newTheme);
+      setTheme(newTheme);
+    },
+  };
+
+  return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>;
 }
 
 export const useTheme = () => {
-    const context = useContext(ThemeProviderContext)
-    if (!context) {
-        throw new Error("useTheme must be used within a ThemeProvider")
-    }
-    return context
-}
+  const context = useContext(ThemeProviderContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
+};

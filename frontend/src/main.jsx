@@ -2,14 +2,14 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
-import { router } from "../src/app-router.jsx";
-import { RouterProvider } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
+import { jwtDecode } from "jwt-decode";
 import AuthProvider from "react-auth-kit";
 import createStore from "react-auth-kit/createStore";
+import { RouterProvider } from "react-router-dom";
+import { router } from "../src/app-router.jsx";
 import { ThemeProvider } from "../src/components/dark-mode/theme-provider";
 import refresh from "../src/utils/refresh";
-import { jwtDecode } from "jwt-decode";
 import { refreshAuthToken } from "../src/utils/refresh";
 import "./utils/api-auth-interceptor.js";
 const enableStrictMode = import.meta.env.VITE_STRICT_MODE === "true";
@@ -73,23 +73,17 @@ function TokenRefreshMonitor() {
 
           if (isValid && secondsLeft <= 15 && secondsLeft > 0) {
             console.log(
-              `⚠️ Token expire dans ${secondsLeft} secondes (${expiry}) - Rafraîchissement en cours...`
+              `⚠️ Token expire dans ${secondsLeft} secondes (${expiry}) - Rafraîchissement en cours...`,
             );
 
             refreshAuthToken(refreshToken)
               .then((newTokens) => {
                 updateAuthInLocalStorage(newTokens);
                 const { expiry: newExpiry } = checkToken(newTokens.accessToken);
-                console.log(
-                  "✅ Token rafraîchi avec succès, nouvelle expiration:",
-                  newExpiry
-                );
+                console.log("✅ Token rafraîchi avec succès, nouvelle expiration:", newExpiry);
               })
               .catch((error) => {
-                console.error(
-                  "❌ Échec du rafraîchissement automatique:",
-                  error
-                );
+                console.error("❌ Échec du rafraîchissement automatique:", error);
               });
           }
         } catch (error) {
@@ -128,5 +122,5 @@ const App = (
 );
 
 createRoot(document.getElementById("root")).render(
-  enableStrictMode ? <StrictMode>{App}</StrictMode> : App
+  enableStrictMode ? <StrictMode>{App}</StrictMode> : App,
 );

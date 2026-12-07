@@ -7,6 +7,7 @@ export const SparklesIcon = ({ className }) => (
     stroke="currentColor"
     className={className}
   >
+    <title>Étincelles</title>
     <path
       strokeLinecap="round"
       strokeLinejoin="round"

@@ -1,6 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +10,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { CURRENT_PORTAL, PORTALS, resolveSwitchablePortals } from "@/config/portals";
 import { writeActivePortal } from "@/utils/portal-session";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 /** Bordeaux GIGET — couleur de marque commune aux trois espaces. */
 const GIGET_BORDEAUX = "#800020";
@@ -236,5 +236,3 @@ export function PortalSwitcher({
     </div>
   );
 }
-
-export default PortalSwitcher;

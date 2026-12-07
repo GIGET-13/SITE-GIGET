@@ -1,21 +1,10 @@
-import axios from "axios";
 import { toast } from "@/components/toast";
 import { resolvePortalPermissions } from "@/config/portal-access";
-import { readGigetLandingPath } from "@/utils/portal-session";
-import { validateForm } from "./validation";
-import { encrypt } from "@/utils/crypto";
 import { getApiErrorMessage } from "@/utils/api-error";
-
-// Les appels SSO vivent dans `@/services/sso` : ils sont partagés avec la page
-// relais `/sso/relay`. Ré-exportés ici pour ne pas casser les imports existants.
-export {
-  requestApiGigetAccounts,
-  requestApiGigetSelect,
-  requestApiGigetSsoStart,
-  requestViaedomoLaunchUrl,
-} from "@/services/sso";
-
-export { resolvePortalPermissions };
+import { encrypt } from "@/utils/crypto";
+import { readGigetLandingPath } from "@/utils/portal-session";
+import axios from "axios";
+import { validateForm } from "./validation";
 
 export function resolveGigetHomeRoute(role) {
   switch (role) {
@@ -123,12 +112,7 @@ export function finalizeGigetLogin(sessionPayload, signIn, navigate, targetRoute
   navigate(targetRoute || readGigetLandingPath(username) || resolveGigetHomeRoute(role));
 }
 
-export const handleSubmit = async (
-  e,
-  formData,
-  setErrors,
-  setLoading,
-) => {
+export const handleSubmit = async (e, formData, setErrors, setLoading) => {
   e.preventDefault();
 
   const validationErrors = await validateForm(formData);
@@ -157,8 +141,7 @@ export const handleSubmit = async (
     };
   } catch (err) {
     toast.error("Erreur de connexion", {
-      description:
-        getApiErrorMessage(err) || "Veuillez réessayer plus tard.",
+      description: getApiErrorMessage(err) || "Veuillez réessayer plus tard.",
     });
     return {
       success: false,

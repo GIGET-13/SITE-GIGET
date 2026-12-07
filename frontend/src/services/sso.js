@@ -8,8 +8,8 @@
  * @module services/sso
  */
 
-import axios from "axios";
 import { GIGET_HUB_URL } from "@/config/portals";
+import axios from "axios";
 
 /** Base des routes SSO du hub. En dev, `window.location.origin` passe par le proxy Vite. */
 function ssoBaseUrl() {
@@ -50,11 +50,7 @@ export async function requestViaedomoLaunchUrl(accessToken) {
  * @returns {Promise<{ticket: string, portalAccess: object|null}>}
  */
 export async function requestApiGigetSsoStart(accessToken) {
-  const res = await axios.post(
-    `${ssoBaseUrl()}/api-giget/start`,
-    {},
-    bearerHeaders(accessToken),
-  );
+  const res = await axios.post(`${ssoBaseUrl()}/api-giget/start`, {}, bearerHeaders(accessToken));
   const ticket = res.data?.data?.ticket;
 
   if (!ticket) throw new Error("Ticket SSO API GIGET introuvable");

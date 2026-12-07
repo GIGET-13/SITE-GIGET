@@ -161,9 +161,7 @@ export async function getRapportBase64Controller(req, res) {
   // Adresses : `GET /api/rapports/:id/file` (canonique) et
   // `GET /api/rapports/base64?id=…` (alias historique).
   const id = req.params.id || req.query.id;
-  const rapport = await RapportsModel.findById(id)
-    .select("filepath name to prestataire")
-    .lean();
+  const rapport = await RapportsModel.findById(id).select("filepath name to prestataire").lean();
 
   if (!rapport || !rapport.name || !rapport.filepath) {
     res.status(404).json({ error: "Rapport introuvable ou informations incomplètes" });

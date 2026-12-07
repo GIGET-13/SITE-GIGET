@@ -9,8 +9,6 @@ import { RapportsModel } from "#shared/models/rapport.model";
 import { createEmailTransporter } from "#shared/services/emailTransport.service";
 import { resolveStoredRapportDirectory } from "#shared/services/rapportPaths.service";
 
-export { createSavedAttachment };
-
 const MAIL_FROM = "contact@giget.fr";
 
 export async function sendEmail(payload) {

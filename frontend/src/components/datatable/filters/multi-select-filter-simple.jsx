@@ -1,17 +1,17 @@
-import { useState, useEffect, useRef } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandInput,
-  CommandList,
-  CommandItem,
-} from "@/components/ui/command";
-import { X, ArrowDown, Search } from "lucide-react";
+import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ArrowDown, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+// Normalisation: minuscules, accents retirés, espaces multiples compactés
+const normalize = (s) =>
+  String(s ?? "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 
 export const MultiSelectFilterSimple = ({
   options = [],
@@ -33,10 +33,7 @@ export const MultiSelectFilterSimple = ({
   const isDirty = useRef(false);
 
   // Utiliser la valeur de recherche externe si elle est fournie
-  const searchValue =
-    externalSearchValue !== undefined
-      ? externalSearchValue
-      : internalSearchValue;
+  const searchValue = externalSearchValue !== undefined ? externalSearchValue : internalSearchValue;
 
   // Réinitialiser l'état quand le filtre s'ouvre
   useEffect(() => {
@@ -52,15 +49,6 @@ export const MultiSelectFilterSimple = ({
     }
   }, [filterOpen]);
 
-  // Normalisation: minuscules, accents retirés, espaces multiples compactés
-  const normalize = (s) =>
-    String(s ?? "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-
   // Effet pour filtrer les options en fonction de la recherche
   useEffect(() => {
     if (!options || !Array.isArray(options) || options.length === 0) {
@@ -69,7 +57,7 @@ export const MultiSelectFilterSimple = ({
     }
 
     const allSortedOptions = [...options].sort((a, b) =>
-      normalize(a).localeCompare(normalize(b), "fr", { sensitivity: "base" })
+      normalize(a).localeCompare(normalize(b), "fr", { sensitivity: "base" }),
     );
 
     const query = searchValue || "";
@@ -79,9 +67,7 @@ export const MultiSelectFilterSimple = ({
       setFilteredOptions(allSortedOptions);
     } else {
       isDirty.current = true;
-      const filtered = allSortedOptions.filter((option) =>
-        normalize(option).includes(nq)
-      );
+      const filtered = allSortedOptions.filter((option) => normalize(option).includes(nq));
       setFilteredOptions(filtered);
     }
   }, [options, searchValue]);
@@ -101,7 +87,7 @@ export const MultiSelectFilterSimple = ({
       const allSortedOptions = [...options].sort((a, b) => {
         const strA = String(a).toLowerCase();
         const strB = String(b).toLowerCase();
-        return strA.localeCompare(strB, 'fr', { sensitivity: 'base' });
+        return strA.localeCompare(strB, "fr", { sensitivity: "base" });
       });
       setFilteredOptions(allSortedOptions);
     }
@@ -111,10 +97,7 @@ export const MultiSelectFilterSimple = ({
     <div className="w-full" ref={popoverRef}>
       <Popover open={filterOpen} onOpenChange={onToggle}>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            className="w-full justify-between overflow-hidden h-10"
-          >
+          <Button variant="outline" className="w-full justify-between overflow-hidden h-10">
             <div className="flex items-center space-x-1 truncate text-sm">
               {icon}
               {selectedOptions.length > 0 ? (
@@ -177,25 +160,24 @@ export const MultiSelectFilterSimple = ({
               </div>
             ) : filteredOptions.length === 0 ? (
               <p className="py-3 text-center text-sm text-muted-foreground">
-                {options.length === 0
-                  ? "Aucune option disponible"
-                  : "Aucun résultat trouvé"}
+                {options.length === 0 ? "Aucune option disponible" : "Aucun résultat trouvé"}
               </p>
             ) : (
               <CommandList className="max-h-40 overflow-auto">
-                {filteredOptions.map((option, index) => (
+                {filteredOptions.map((option) => (
                   <CommandItem
-                    key={index}
+                    key={String(option)}
                     value={String(option)} // valeur explicite pour cmdk
                     onSelect={() => onSelectOption(option)}
                     className="flex items-center px-2 py-1 text-sm"
                   >
                     <div
                       className={`mr-2 flex h-4 w-4 items-center justify-center rounded-sm border transition-colors
-                      ${selectedOptions.includes(option)
+                      ${
+                        selectedOptions.includes(option)
                           ? "bg-blue-500 border-blue-500 text-white"
                           : "border-muted-foreground opacity-50"
-                        }`}
+                      }`}
                     >
                       {selectedOptions.includes(option) && (
                         <svg
@@ -205,6 +187,7 @@ export const MultiSelectFilterSimple = ({
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
                         >
+                          <title>Option sélectionnée</title>
                           <path
                             d="M8.33334 2.5L3.75 7.08333L1.66667 5"
                             stroke="white"

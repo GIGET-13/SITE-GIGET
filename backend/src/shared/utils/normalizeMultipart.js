@@ -16,7 +16,7 @@ function walk(field) {
   return field;
 }
 
-export function normaliserMultipart(field) {
+function normaliserMultipart(field) {
   const parsed = walk(field);
 
   if (typeof parsed === "string") {

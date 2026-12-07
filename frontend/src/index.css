@@ -15,7 +15,9 @@
     }
   }
 }
-no-tailwind *, .no-tailwind *::before, .no-tailwind *::after {
+no-tailwind *,
+.no-tailwind *::before,
+.no-tailwind *::after {
   all: unset;
   display: revert;
   box-sizing: border-box;

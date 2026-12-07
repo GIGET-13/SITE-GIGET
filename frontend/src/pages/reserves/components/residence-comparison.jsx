@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Building2, X } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -14,7 +15,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Building2, X } from "lucide-react";
 
 const MAX_RESIDENCES = 6;
 
@@ -54,7 +54,11 @@ const ROWS = [
     render: (entry) => `${entry.devisEmis} (${ratio(entry.devisEmis, entry.proprietaire)})`,
   },
   { key: "montantHT", label: "Montant HT", render: (entry) => formatAmount(entry.montantHT) },
-  { key: "derniereVisite", label: "Dernière visite", render: (entry) => formatDate(entry.derniereVisite) },
+  {
+    key: "derniereVisite",
+    label: "Dernière visite",
+    render: (entry) => formatDate(entry.derniereVisite),
+  },
 ];
 
 /**
@@ -70,7 +74,11 @@ export function ResidenceComparison({ parResidence = [] }) {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     const source = term
-      ? parResidence.filter((entry) => String(entry.residence || "").toLowerCase().includes(term))
+      ? parResidence.filter((entry) =>
+          String(entry.residence || "")
+            .toLowerCase()
+            .includes(term),
+        )
       : parResidence;
 
     return source.slice(0, 400);
@@ -128,7 +136,7 @@ export function ResidenceComparison({ parResidence = [] }) {
               <p className="text-sm text-muted-foreground">Aucune résidence pour ces filtres.</p>
             ) : (
               filtered.map((entry) => (
-                <label
+                <div
                   key={entry.residence}
                   className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted cursor-pointer"
                 >
@@ -138,7 +146,7 @@ export function ResidenceComparison({ parResidence = [] }) {
                   />
                   <span className="flex-1 truncate">{entry.residence}</span>
                   <Badge variant="secondary">{entry.visites}</Badge>
-                </label>
+                </div>
               ))
             )}
           </div>

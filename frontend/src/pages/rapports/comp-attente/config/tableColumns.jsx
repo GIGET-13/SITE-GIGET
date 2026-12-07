@@ -1,9 +1,9 @@
 import { ExtensionRenderer } from "@/components/datatable/renderers/extension-renderer";
 import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
-import { Settings } from "lucide-react";
-import { createContext, useContext as useReactContext } from "react";
 import { SelectionHeaderRenderer } from "@/components/datatable/renderers/selection-renderer";
 import { SelectionRenderer } from "@/components/datatable/renderers/selection-renderer";
+import { Settings } from "lucide-react";
+import { createContext, useContext as useReactContext } from "react";
 import { ReserveCell } from "../components/ReserveCell";
 
 export const RapportsContext = createContext({
@@ -25,6 +25,7 @@ const ActionCell = ({ row }) => {
     <div className="flex gap-2 items-center">
       <RapportsPdfRenderer id={row._id} />
       <button
+        type="button"
         className="p-1.5 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
         onClick={() => onEditRapport(row._id)}
         aria-label="Modifier le rapport"
@@ -38,9 +39,7 @@ const ActionCell = ({ row }) => {
 export const tableColumns = [
   {
     key: "selection",
-    header: ({ filteredRowIds }) => (
-      <SelectionHeaderRenderer filteredRowIds={filteredRowIds} />
-    ),
+    header: ({ filteredRowIds }) => <SelectionHeaderRenderer filteredRowIds={filteredRowIds} />,
     sortable: false,
     width: "min-w-[40px] md:w-[5%]",
     render: (value, row) => <SelectionRenderer row={row} />,
@@ -51,25 +50,21 @@ export const tableColumns = [
     sortable: true,
     // −20 % (25 % → 20 %) : la place libérée profite aux colonnes suivantes.
     width: "min-w-[220px] md:w-[20%]",
-    render: (value) => (
-      <div className="whitespace-normal break-words">{value}</div>
-    ),
+    render: (value) => <div className="whitespace-normal break-words">{value}</div>,
   },
 
   {
     key: "date",
     header: "Date",
     sortable: true,
-       width: "w-[130px] md:w-[10%]",
+    width: "w-[130px] md:w-[10%]",
   },
   {
     key: "to",
     header: "Adhérent",
     sortable: true,
     width: "min-w-[160px] md:w-[7%]",
-    render: (value) => (
-      <div className="whitespace-normal break-words">{value}</div>
-    ),
+    render: (value) => <div className="whitespace-normal break-words">{value}</div>,
   },
   {
     // État du pré-remplissage des réserves : renseigné au scan AA SITE (ou par
@@ -92,18 +87,14 @@ export const tableColumns = [
     header: "Résidence",
     sortable: true,
     width: "min-w-[160px] md:w-[7%]",
-    render: (value) => (
-      <div className="whitespace-normal break-words">{value}</div>
-    ),
+    render: (value) => <div className="whitespace-normal break-words">{value}</div>,
   },
   {
     key: "localisation",
     header: "Localisation",
     sortable: true,
     width: "min-w-[160px] md:w-[7%]",
-    render: (value) => (
-      <div className="whitespace-normal break-words">{value}</div>
-    ),
+    render: (value) => <div className="whitespace-normal break-words">{value}</div>,
   },
   {
     key: "extensions",
@@ -112,8 +103,8 @@ export const tableColumns = [
     width: "min-w-[90px] md:w-[8%]",
     render: (extensions) => (
       <div className="flex flex-col items-start gap-1">
-        {extensions?.map((ext, index) => (
-          <ExtensionRenderer key={index} ext={ext} />
+        {extensions?.map((ext) => (
+          <ExtensionRenderer key={ext} ext={ext} />
         ))}
       </div>
     ),

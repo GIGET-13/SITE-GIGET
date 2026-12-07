@@ -82,7 +82,7 @@ export async function buildReserveUserIndex() {
  * @param {{users: object[], keyMap: Map<string, object>, overrides?: Record<string, string>}} params
  * @returns {{user: object|null, matchedBy: string|null, candidates: string[]}}
  */
-export function resolveUserFromValue(rawValue, { users, keyMap, overrides = {} }) {
+function resolveUserFromValue(rawValue, { users, keyMap, overrides = {} }) {
   const raw = String(rawValue ?? "").trim();
   const key = normalizeMatchKey(raw);
 
@@ -126,7 +126,7 @@ export function resolveUserFromValue(rawValue, { users, keyMap, overrides = {} }
  * @param {string} name
  * @returns {string|null}
  */
-export function extractAdherentCodeFromName(name) {
+function extractAdherentCodeFromName(name) {
   const match = String(name || "").match(/^([A-Za-z]{2,3})(\d{8})-([^-]+)-/);
   return match ? match[3].trim() : null;
 }

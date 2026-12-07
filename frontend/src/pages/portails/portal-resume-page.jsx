@@ -1,11 +1,11 @@
-import { Navigate } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { resolveGigetHomeRoute } from "@/components/forms/auth/login/conf/handle-submit";
+import { PortalChoiceGrid } from "@/components/portals/portal-choice-grid";
 import { resolvePortalAccessForUser } from "@/config/portal-access";
 import { CURRENT_PORTAL, PORTAL_ORDER, buildPortalSwitchUrl } from "@/config/portals";
-import { PortalChoiceGrid } from "@/components/portals/portal-choice-grid";
 import { resolveAuthUser } from "@/utils/auth-kit";
 import { readActivePortal, readGigetLandingPath } from "@/utils/portal-session";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import { Navigate } from "react-router-dom";
 import { PortalsShell } from "./portals-shell";
 
 /**
@@ -62,5 +62,3 @@ export function PortalResumePage() {
     </PortalsShell>
   );
 }
-
-export default PortalResumePage;

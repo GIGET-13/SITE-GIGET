@@ -20,10 +20,8 @@ async function fixRefs() {
 
   const db = mongoose.connection.db;
   const admin = await db.collection("users").findOne({ username: "admin" });
-  const adherent =
-    (await db.collection("users").findOne({ role: "Adhérent" })) || admin;
-  const presta =
-    (await db.collection("users").findOne({ role: "Prestataire" })) || admin;
+  const adherent = (await db.collection("users").findOne({ role: "Adhérent" })) || admin;
+  const presta = (await db.collection("users").findOne({ role: "Prestataire" })) || admin;
 
   if (!admin) {
     throw new Error("fix-refs: no admin user found in the target database.");

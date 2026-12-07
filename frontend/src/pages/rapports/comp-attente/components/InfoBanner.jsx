@@ -1,38 +1,33 @@
-import { Badge } from "@/components/ui/badge";
+import { PdfPreviewRenderer } from "@/components/datatable/renderers/pdf-preview-renderer";
+import { toast } from "@/components/toast";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { PdfPreviewRenderer } from "@/components/datatable/renderers/pdf-preview-renderer";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import axios from "axios";
 import {
-  Check,
-  X,
-  Calendar,
-  User,
-  Building,
-  MapPin,
-  FileIcon,
   AlertOctagon,
+  Building,
+  Calendar,
+  Check,
+  FileIcon,
   FileWarning,
-  XCircle,
+  MapPin,
   RefreshCcw,
   RefreshCw,
+  User,
+  X,
+  XCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { renderExtensionBadges } from "../utils/extensionUtils";
-import axios from "axios";
-import { toast } from "@/components/toast";
 import { useContext, useState } from "react";
 import { ScanContext } from "../context/ScanContext";
+import { renderExtensionBadges } from "../utils/extensionUtils";
 
-export const InfoBanner = ({
-  fileErrors,
-  fileSuccesses,
-  setFileErrors,
-  setFileSuccesses,
-}) => {
+export const InfoBanner = ({ fileErrors, fileSuccesses, setFileErrors, setFileSuccesses }) => {
   // État pour suivre les fichiers en cours de traitement
   const [processingFiles, setProcessingFiles] = useState({});
 
@@ -58,15 +53,11 @@ export const InfoBanner = ({
   // Trouver le pdfBase64 correspondant à un fichier dans les résultats du scan
   const findPdfBase64 = (fileName) => {
     // Chercher dans les fichiers valides
-    const validFile = scanResults.valides?.find(
-      (file) => file.name === fileName
-    );
+    const validFile = scanResults.valides?.find((file) => file.name === fileName);
     if (validFile?.pdfBase64) return validFile.pdfBase64;
 
     // Chercher dans les fichiers invalides
-    const invalidFile = scanResults.invalides?.find(
-      (file) => file.name === fileName
-    );
+    const invalidFile = scanResults.invalides?.find((file) => file.name === fileName);
     if (invalidFile?.pdfBase64) return invalidFile.pdfBase64;
 
     return null;
@@ -83,21 +74,17 @@ export const InfoBanner = ({
 
       if (!pdfBase64) {
         toast.error("Erreur", {
-          description:
-            "Le PDF source n'est pas disponible pour le remplacement",
+          description: "Le PDF source n'est pas disponible pour le remplacement",
         });
         return;
       }
 
-      const response = await axios.post(
-        "https://giget.fr/api/rapports/update-files",
-        {
-          name: fileName,
-          extension: ext,
-          status: status,
-          file: pdfBase64,
-        }
-      );
+      const response = await axios.post("https://giget.fr/api/rapports/update-files", {
+        name: fileName,
+        extension: ext,
+        status: status,
+        file: pdfBase64,
+      });
 
       // Définir les extensions Excel connues
       const excelExtensions = ["xlsx", "xls", "xlsm", "xlsb"];
@@ -114,8 +101,8 @@ export const InfoBanner = ({
           // Pour les fichiers Excel
           if (isExcel) {
             // Vérifier si l'erreur est liée à Excel de plusieurs façons
-            const excelInConflicting = err.details?.conflictingExtensions?.some(
-              (e) => excelExtensions.includes(e.toLowerCase())
+            const excelInConflicting = err.details?.conflictingExtensions?.some((e) =>
+              excelExtensions.includes(e.toLowerCase()),
             );
             const excelInError =
               err.error?.toLowerCase().includes("excel") ||
@@ -125,9 +112,9 @@ export const InfoBanner = ({
             return !(excelInConflicting || excelInError);
           }
           // Pour les fichiers PDF
-          else if (ext.toLowerCase() === "pdf") {
+          if (ext.toLowerCase() === "pdf") {
             const pdfInConflicting = err.details?.conflictingExtensions?.some(
-              (e) => e.toLowerCase() === "pdf"
+              (e) => e.toLowerCase() === "pdf",
             );
             const pdfInError = err.error?.toLowerCase().includes("pdf");
 
@@ -138,10 +125,10 @@ export const InfoBanner = ({
           // Pour les autres extensions
           return !(
             err.details?.conflictingExtensions?.some(
-              (e) => e.toLowerCase() === ext.toLowerCase()
+              (e) => e.toLowerCase() === ext.toLowerCase(),
             ) || err.error?.toLowerCase().includes(ext.toLowerCase())
           );
-        })
+        }),
       );
 
       // Ajouter le succès à la liste des succès
@@ -181,10 +168,7 @@ export const InfoBanner = ({
               <div className="flex items-center gap-2 text-green-800 font-semibold">
                 <Check className="h-5 w-5" />
                 <span>Rapports enregistrés</span>
-                <Badge
-                  variant="secondary"
-                  className="ml-2 bg-green-100 text-green-800"
-                >
+                <Badge variant="secondary" className="ml-2 bg-green-100 text-green-800">
                   {fileSuccesses.length}
                 </Badge>
               </div>
@@ -193,9 +177,9 @@ export const InfoBanner = ({
               <div className="px-4 pb-4">
                 <div className="max-h-[400px] overflow-y-auto">
                   <div className="space-y-2">
-                    {fileSuccesses.map((success, i) => (
+                    {fileSuccesses.map((success) => (
                       <div
-                        key={i}
+                        key={success.file}
                         className="flex items-start gap-3 p-3 bg-white rounded-md border border-green-200 shadow-sm"
                       >
                         <FileIcon className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -204,16 +188,14 @@ export const InfoBanner = ({
                             {success.file}
                             <Badge
                               className={`bg-green-500 text-xs ${
-                                success.wasAwaitingModification
-                                  ? "bg-blue-500"
-                                  : ""
+                                success.wasAwaitingModification ? "bg-blue-500" : ""
                               }`}
                             >
                               {success.wasAwaitingModification
                                 ? "SE TROUVAIT DANS ATTENTE DE MODIFICATIONS CONSULTANT"
                                 : success.addedExtensions
-                                ? "EXTENSIONS AJOUTÉES"
-                                : "ENREGISTRÉ"}
+                                  ? "EXTENSIONS AJOUTÉES"
+                                  : "ENREGISTRÉ"}
                             </Badge>
                             {success.pdfBase64 && (
                               <PdfPreviewRenderer
@@ -248,8 +230,8 @@ export const InfoBanner = ({
                               {success.wasAwaitingModification ? (
                                 <>
                                   <span className="text-xs text-gray-600 font-medium">
-                                    Ce rapport était en attente de modification
-                                    et a été remis en traitement
+                                    Ce rapport était en attente de modification et a été remis en
+                                    traitement
                                   </span>
                                 </>
                               ) : success.addedExtensions ? (
@@ -257,9 +239,7 @@ export const InfoBanner = ({
                                   <span className="text-xs text-gray-600 font-medium">
                                     Extensions ajoutées :
                                   </span>
-                                  {renderExtensionBadges(
-                                    success.addedExtensions || []
-                                  )}
+                                  {renderExtensionBadges(success.addedExtensions || [])}
                                 </>
                               ) : (
                                 renderExtensionBadges(success.extensions || [])
@@ -298,20 +278,13 @@ export const InfoBanner = ({
       )}
 
       {hasErrors && (
-        <Accordion
-          type="single"
-          collapsible
-          className="bg-red-50 border border-red-300 rounded-lg"
-        >
+        <Accordion type="single" collapsible className="bg-red-50 border border-red-300 rounded-lg">
           <AccordionItem value="errors" className="border-none">
             <AccordionTrigger className="px-4 py-3 hover:no-underline">
               <div className="flex items-center gap-2 text-red-800 font-semibold">
                 <AlertOctagon className="h-5 w-5" />
                 <span>Erreurs d'enregistrement</span>
-                <Badge
-                  variant="secondary"
-                  className="ml-2 bg-red-100 text-red-800"
-                >
+                <Badge variant="secondary" className="ml-2 bg-red-100 text-red-800">
                   {Object.keys(groupedErrors).length}
                 </Badge>
               </div>
@@ -324,13 +297,7 @@ export const InfoBanner = ({
                       // 1) On regroupe tous les détails
                       const detailsList = errors.map((e) => e.details || {});
                       // 2) Métadonnées depuis le premier détail
-                      const {
-                        date,
-                        adherent,
-                        residency,
-                        localisation,
-                        status,
-                      } = detailsList[0];
+                      const { date, adherent, residency, localisation, status } = detailsList[0];
 
                       // Vérifier si un pdfBase64 est disponible pour ce fichier
                       const hasPdfBase64 = findPdfBase64(fileName) !== null;
@@ -346,27 +313,17 @@ export const InfoBanner = ({
                             <div className="text-sm font-medium text-gray-900 mb-1 flex items-center flex-wrap gap-2">
                               {fileName}
                               {errors.some((e) => e.type === "DUPLICATE") && (
-                                <Badge className="bg-amber-500 text-xs">
-                                  DOUBLON
-                                </Badge>
+                                <Badge className="bg-amber-500 text-xs">DOUBLON</Badge>
                               )}
 
-                              {errors.some((e) =>
-                                [1, 3].includes(e.details?.documentStatus)
-                              ) && (
-                                <Badge className="bg-blue-500 text-xs">
-                                  DÉJÀ VALIDÉ
-                                </Badge>
+                              {errors.some((e) => [1, 3].includes(e.details?.documentStatus)) && (
+                                <Badge className="bg-blue-500 text-xs">DÉJÀ VALIDÉ</Badge>
                               )}
                               {errors.some((e) => e.type === "NOT_FOUND") && (
-                                <Badge className="bg-red-500 text-xs">
-                                  FICHIER MANQUANT
-                                </Badge>
+                                <Badge className="bg-red-500 text-xs">FICHIER MANQUANT</Badge>
                               )}
                               {errors.some((e) => e.type === "SYSTEM") && (
-                                <Badge className="bg-purple-500 text-xs">
-                                  SYSTÈME
-                                </Badge>
+                                <Badge className="bg-purple-500 text-xs">SYSTÈME</Badge>
                               )}
 
                               {/* Aperçu PDF si disponible */}
@@ -382,29 +339,31 @@ export const InfoBanner = ({
 
                             {/* Messages d'erreur avec bouton "Remplacer" */}
                             <div className="space-y-1 pt-1">
-                              {errors.map((err, i) => {
+                              {errors.map((err) => {
                                 // On découpe autour de "PDF" ou "Excel"
                                 const parts = err.error.split(/(PDF|Excel)/gi);
+                                const partOccurrences = new Map();
                                 // On déduit l'extension ciblée
                                 const ext =
                                   err.details?.conflictingExtensions?.[0] ||
-                                  (err.error.toLowerCase().includes("pdf")
-                                    ? "pdf"
-                                    : "xlsx");
+                                  (err.error.toLowerCase().includes("pdf") ? "pdf" : "xlsx");
 
                                 return (
                                   <div
-                                    key={i}
+                                    key={err.error}
                                     className="text-xs text-red-600 flex items-center gap-2 flex-wrap"
                                   >
                                     <XCircle className="h-4 w-4 flex-shrink-0" />
                                     <div className="flex items-center gap-1">
-                                      {parts.map((part, j) => {
+                                      {parts.map((part) => {
                                         const up = part.toUpperCase();
+                                        const occurrence = partOccurrences.get(part) ?? 0;
+                                        partOccurrences.set(part, occurrence + 1);
+                                        const partKey = `${part}-${occurrence}`;
                                         if (up === "PDF") {
                                           return (
                                             <Badge
-                                              key={j}
+                                              key={partKey}
                                               variant="outline"
                                               className="font-bold bg-red-600 text-white px-1"
                                             >
@@ -415,7 +374,7 @@ export const InfoBanner = ({
                                         if (up === "EXCEL") {
                                           return (
                                             <Badge
-                                              key={j}
+                                              key={partKey}
                                               variant="outline"
                                               className="font-bold bg-green-600 text-white px-1"
                                             >
@@ -423,7 +382,7 @@ export const InfoBanner = ({
                                             </Badge>
                                           );
                                         }
-                                        return <span key={j}>{part}</span>;
+                                        return <span key={partKey}>{part}</span>;
                                       })}
                                     </div>
 
@@ -432,16 +391,10 @@ export const InfoBanner = ({
                                         variant="outline"
                                         size="xs"
                                         className="ml-4 bg-white text-blue-600 hover:bg-blue-50 px-2 py-0.5 rounded"
-                                        onClick={() =>
-                                          handleReplace(fileName, status, ext)
-                                        }
-                                        disabled={
-                                          processingFiles[`${fileName}-${ext}`]
-                                        }
+                                        onClick={() => handleReplace(fileName, status, ext)}
+                                        disabled={processingFiles[`${fileName}-${ext}`]}
                                       >
-                                        {processingFiles[
-                                          `${fileName}-${ext}`
-                                        ] ? (
+                                        {processingFiles[`${fileName}-${ext}`] ? (
                                           <RefreshCw className="h-4 w-4 mr-1 animate-spin" />
                                         ) : (
                                           <RefreshCcw className="h-4 w-4 mr-1" />

@@ -1,45 +1,177 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import {
-  Inbox,
-  BookUser,
   AlertCircle,
+  BookUser,
+  CheckCircle2,
+  Inbox,
   Mail,
+  Mailbox,
+  PaperclipIcon,
   TriangleAlert,
   XCircle,
-  Mailbox,
-  CheckCircle2,
-  PaperclipIcon,
 } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
-import { EmailEditor } from "./EmailEditor";
-import { useEmailTemplate } from "./hooks/useEmailTemplate";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useEmails } from "./hooks/useEmails";
-import { TemplateSelector } from "./email-header/TemplateSelector";
-import { EmailRecipients } from "./email-form/EmailRecipients";
-import { SendMailConfirmDialog } from "./SendMailConfirmDialog";
-import { EmailAttachments } from "./EmailAttachments";
-import { FileUploadInput, FilePreview } from "./FileUploadInput";
-import { Input } from "@/components/ui/input";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import GIGET_LOGO_FOR_EMAIL from "../../../img/GIGET_LOGO_FOR_EMAIL.png";
-import { Dialog, DialogTrigger, DialogContent } from "@/components/ui/dialog";
+import { EmailAttachments } from "./EmailAttachments";
+import { EmailEditor } from "./EmailEditor";
 import { EmailSelector } from "./EmailSelector";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { FilePreview, FileUploadInput } from "./FileUploadInput";
+import { SendMailConfirmDialog } from "./SendMailConfirmDialog";
+import { EmailRecipients } from "./email-form/EmailRecipients";
+import { TemplateSelector } from "./email-header/TemplateSelector";
+import { useEmailTemplate } from "./hooks/useEmailTemplate";
+import { useEmails } from "./hooks/useEmails";
 
-export const EmailPreview = ({
-  selectedItems,
-  rapports,
-  onRefetch,
-  variant = "editable",
-}) => {
+const signers = [
+  {
+    id: "sophia",
+    name: "Sophia BOURA",
+    position: "Assistante Technique",
+  },
+];
+
+const formatDate = (date = new Date()) => {
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
+};
+
+const formatErrorsTable = (rapport) => {
+  const errorsList =
+    rapport.errors && rapport.errors.length > 0
+      ? rapport.errors
+          .map(
+            (error) =>
+              `<tr><td style="padding: 5px; text-align: left; border: 1px solid #ddd; word-break: break-word;"> ${error}</td></tr>`,
+          )
+          .join("")
+      : '<tr><td style="padding: 5px; text-align: left; border: 1px solid #ddd;">Aucune erreur trouvée.</td></tr>';
+
+  return `
+      <table style="margin: 20px auto 40px auto; width: 90%; border-collapse: collapse; border: 1px solid #A25353; max-width: 600px;">
+          <thead>
+              <tr>
+                  <th style="text-align: left; padding: 10px; background-color: #A25353; color: white; border: 1px solid #A25353;">${rapport.name} :</th>
+              </tr>
+          </thead>
+          <tbody>
+              ${errorsList}
+          </tbody>
+      </table>
+    `;
+};
+
+const replaceTokens = (text, rapport) => {
+  if (!text) return "";
+
+  // Remplacer les tokens simples
+  let replacedText = text
+    .replace(/{adhérent}/g, rapport.to || "")
+    .replace(/{résidence}/g, rapport.residency || "")
+    .replace(/{date}/g, formatDate());
+
+  // Remplacer les erreurs par une table formatée - on cherche un pattern comme {errors} ou {erreurs}
+  if (/{errors?}|{erreurs?}/i.test(replacedText)) {
+    replacedText = replacedText.replace(/{errors?}|{erreurs?}/gi, formatErrorsTable(rapport));
+  }
+
+  return replacedText;
+};
+
+const generateSignature = async (signer) => {
+  const signerInfo = signers.find((s) => s.id === signer) || signers[0];
+  const signatureData = {
+    dematerialized:
+      "Par respect pour l'environnement, nous vous informons que tous nos envois se feront désormais que par voie dématérialisée.",
+    greetings: "Nous vous en souhaitons bonne réception.",
+    greetings2: "Bien cordialement,",
+    name: signerInfo.name,
+    position: signerInfo.position,
+    addressLine1: "Le Saint Georges",
+    addressLine2: "97, avenue de la Corse",
+    addressLine3: "13007 Marseille",
+    phone: "Tél : 04 91 52 06 80 | 07 44 83 37 85",
+    website: {
+      url: "https://www.giget.fr/",
+      text: "www.giget.fr",
+    },
+    email: {
+      url: "mailto:contact@giget.fr",
+      text: "contact@giget.fr",
+    },
+  };
+
+  let logoBase64 = "";
+  try {
+    logoBase64 = await fetch(GIGET_LOGO_FOR_EMAIL)
+      .then((res) => res.blob())
+      .then((blob) => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = (error) => reject(error);
+          reader.readAsDataURL(blob);
+        });
+      });
+  } catch (error) {
+    console.error("Erreur lors du chargement du logo:", error);
+  }
+
+  return `
+      <div style="background: white; border-radius: 8px; margin-top: 10px;">
+        <div style="font-family: 'Baskerville Old Face', serif; color: #943634; font-weight: 500; font-size: 1.1em;">
+          <div style="background: gray; color: white; padding: 20px 5px; border-radius: 5px; margin-bottom: 5px; font-weight: 400; display: block;">
+            ${signatureData.dematerialized}
+          </div>
+          <div style="margin-top: 20px; color: black; display: block;">
+            ${signatureData.greetings}
+          </div>
+          <div style="margin-bottom: 20px; color: black; display: block;">
+            ${signatureData.greetings2}
+          </div>
+          <div style="display: block;">${signatureData.name}</div>
+          <div style="display: block;">${signatureData.position}</div>
+          <div style="margin: 10px 0; display: block;">
+            ${
+              logoBase64
+                ? `<img src="${logoBase64}" alt="Logo" style="width: 150px;" />`
+                : '<img src="votre-logo.png" alt="Logo" style="width: 150px;" />'
+            }
+          </div>
+          <div style="display: block;">${signatureData.addressLine1}</div>
+          <div style="display: block;">${signatureData.addressLine2}</div>
+          <div style="display: block;">${signatureData.addressLine3}</div>
+          <div style="display: block;">${signatureData.phone}</div>
+          <div style="display: block;">
+            <a href="${
+              signatureData.website.url
+            }" target="_blank" rel="noopener noreferrer" style="color: #1F86FF;">
+              ${signatureData.website.text}
+            </a>
+          </div>
+          <div style="display: block;">
+            <a href="${signatureData.email.url}" style="color: #1F86FF;">
+              ${signatureData.email.text}
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+};
+
+export const EmailPreview = ({ selectedItems, rapports, onRefetch, variant = "editable" }) => {
   // Variante shared : "editable" (défaut, pré-remplissage À, tableaux d'erreurs,
   // envoi) ; "readonly" (pré-remplissage CC, documents supplémentaires via
   // FileUploadInput, envoi avec status=1 / type "Rapports adhérents").
   const isReadonly = variant === "readonly";
   console.log("EmailPreview rendered with selectedItems:", selectedItems);
-  const { templates, selectedTemplate, setSelectedTemplate } =
-    useEmailTemplate(variant);
+  const { templates, selectedTemplate, setSelectedTemplate } = useEmailTemplate(variant);
   const { getEmailsByUsername, emailsByRole } = useEmails();
   const [toEmails, setToEmails] = useState([{ id: 1, value: "" }]);
   const [ccEmails, setCcEmails] = useState([{ id: 1, value: "" }]);
@@ -56,15 +188,11 @@ export const EmailPreview = ({
 
   // Référence pour l'effet CC de la variante readonly (comportement valides)
   const prevSelectedItemsRef = useRef([]);
+  const toEmailsRef = useRef(toEmails);
 
-  // Signature unique de l'email (Sophia BOURA)
-  const signers = [
-    {
-      id: "sophia",
-      name: "Sophia BOURA",
-      position: "Assistante Technique",
-    },
-  ];
+  useEffect(() => {
+    toEmailsRef.current = toEmails;
+  }, [toEmails]);
 
   useEffect(() => {
     if (selectedItems.length > 0) {
@@ -72,15 +200,12 @@ export const EmailPreview = ({
         const rapport = rapports.find((r) => r._id === id);
         const extensionsObj = {};
         if (rapport?.extensions) {
-          rapport.extensions.forEach((ext) => {
+          for (const ext of rapport.extensions) {
             extensionsObj[ext] = {
               toSend: true,
-              size:
-                ext.toLowerCase() === "pdf"
-                  ? rapport.pdfSize
-                  : rapport.excelSize,
+              size: ext.toLowerCase() === "pdf" ? rapport.pdfSize : rapport.excelSize,
             };
-          });
+          }
         }
         return {
           _id: rapport._id,
@@ -148,165 +273,23 @@ export const EmailPreview = ({
   useEffect(() => {
     if (!isReadonly) return;
     setIsSizeExceeded(calculateTotalSize() > 30 * 1024); // 30 MB en KB
-  }, [uploadedFiles, selectedRapportsInfo, calculateTotalSize, isReadonly]);
-
-  const formatDate = (date = new Date()) => {
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
-
-  const formatErrorsTable = (rapport) => {
-    const errorsList =
-      rapport.errors && rapport.errors.length > 0
-        ? rapport.errors
-            .map(
-              (error) =>
-                `<tr><td style="padding: 5px; text-align: left; border: 1px solid #ddd; word-break: break-word;"> ${error}</td></tr>`,
-            )
-            .join("")
-        : '<tr><td style="padding: 5px; text-align: left; border: 1px solid #ddd;">Aucune erreur trouvée.</td></tr>';
-
-    return `
-      <table style="margin: 20px auto 40px auto; width: 90%; border-collapse: collapse; border: 1px solid #A25353; max-width: 600px;">
-          <thead>
-              <tr>
-                  <th style="text-align: left; padding: 10px; background-color: #A25353; color: white; border: 1px solid #A25353;">${rapport.name} :</th>
-              </tr>
-          </thead>
-          <tbody>
-              ${errorsList}
-          </tbody>
-      </table>
-    `;
-  };
-
-  const replaceTokens = (text, rapport) => {
-    if (!text) return "";
-
-    // Remplacer les tokens simples
-    let replacedText = text
-      .replace(/{adhérent}/g, rapport.to || "")
-      .replace(/{résidence}/g, rapport.residency || "")
-      .replace(/{date}/g, formatDate());
-
-    // Remplacer les erreurs par une table formatée - on cherche un pattern comme {errors} ou {erreurs}
-    if (/{errors?}|{erreurs?}/i.test(replacedText)) {
-      replacedText = replacedText.replace(
-        /{errors?}|{erreurs?}/gi,
-        formatErrorsTable(rapport),
-      );
-    }
-
-    return replacedText;
-  };
-
-  const generateSignature = async (signer) => {
-    const signerInfo = signers.find((s) => s.id === signer) || signers[0];
-    const signatureData = {
-      dematerialized:
-        "Par respect pour l'environnement, nous vous informons que tous nos envois se feront désormais que par voie dématérialisée.",
-      greetings: "Nous vous en souhaitons bonne réception.",
-      greetings2: "Bien cordialement,",
-      name: signerInfo.name,
-      position: signerInfo.position,
-      addressLine1: "Le Saint Georges",
-      addressLine2: "97, avenue de la Corse",
-      addressLine3: "13007 Marseille",
-      phone: "Tél : 04 91 52 06 80 | 07 44 83 37 85",
-      website: {
-        url: "https://www.giget.fr/",
-        text: "www.giget.fr",
-      },
-      email: {
-        url: "mailto:contact@giget.fr",
-        text: "contact@giget.fr",
-      },
-    };
-
-    let logoBase64 = "";
-    try {
-      logoBase64 = await fetch(GIGET_LOGO_FOR_EMAIL)
-        .then((res) => res.blob())
-        .then((blob) => {
-          return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = (error) => reject(error);
-            reader.readAsDataURL(blob);
-          });
-        });
-    } catch (error) {
-      console.error("Erreur lors du chargement du logo:", error);
-    }
-
-    return `
-      <div style="background: white; border-radius: 8px; margin-top: 10px;">
-        <div style="font-family: 'Baskerville Old Face', serif; color: #943634; font-weight: 500; font-size: 1.1em;">
-          <div style="background: gray; color: white; padding: 20px 5px; border-radius: 5px; margin-bottom: 5px; font-weight: 400; display: block;">
-            ${signatureData.dematerialized}
-          </div>
-          <div style="margin-top: 20px; color: black; display: block;">
-            ${signatureData.greetings}
-          </div>
-          <div style="margin-bottom: 20px; color: black; display: block;">
-            ${signatureData.greetings2}
-          </div>
-          <div style="display: block;">${signatureData.name}</div>
-          <div style="display: block;">${signatureData.position}</div>
-          <div style="margin: 10px 0; display: block;">
-            ${
-              logoBase64
-                ? `<img src="${logoBase64}" alt="Logo" style="width: 150px;" />`
-                : '<img src="votre-logo.png" alt="Logo" style="width: 150px;" />'
-            }
-          </div>
-          <div style="display: block;">${signatureData.addressLine1}</div>
-          <div style="display: block;">${signatureData.addressLine2}</div>
-          <div style="display: block;">${signatureData.addressLine3}</div>
-          <div style="display: block;">${signatureData.phone}</div>
-          <div style="display: block;">
-            <a href="${
-              signatureData.website.url
-            }" target="_blank" rel="noopener noreferrer" style="color: #1F86FF;">
-              ${signatureData.website.text}
-            </a>
-          </div>
-          <div style="display: block;">
-            <a href="${signatureData.email.url}" style="color: #1F86FF;">
-              ${signatureData.email.text}
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
-  };
+  }, [calculateTotalSize, isReadonly]);
 
   useEffect(() => {
     const updateContent = async () => {
-      if (
-        selectedTemplate &&
-        templates.length > 0 &&
-        selectedItems.length > 0 &&
-        selectedSigner
-      ) {
+      if (selectedTemplate && templates.length > 0 && selectedItems.length > 0 && selectedSigner) {
         const template = templates.find((t) => t._id === selectedTemplate);
         if (template) {
           const isPlural = selectedItems.length > 1;
           const firstRapport = rapports.find((r) => r._id === selectedItems[0]);
 
-          const titleTemplate = isPlural
-            ? template.title_plural
-            : template.title_singular;
+          const titleTemplate = isPlural ? template.title_plural : template.title_singular;
           const newTitle = firstRapport
             ? replaceTokens(titleTemplate, firstRapport)
             : titleTemplate;
           setSubject(newTitle);
 
-          const newContent = isPlural
-            ? template.content_plural
-            : template.content_singular;
+          const newContent = isPlural ? template.content_plural : template.content_singular;
 
           // Format de toutes les erreurs de tous les rapports sélectionnés
           const allErrorsTables = selectedItems
@@ -328,9 +311,7 @@ export const EmailPreview = ({
             .join("<br>");
           let contentWithReports = newContent.replace(
             "{LISTE DES NOMS DE RAPPORTS EN PIECE JOINTE}",
-            variant === "readonly" && reportNames
-              ? `<br>${reportNames}<br>`
-              : reportNames,
+            variant === "readonly" && reportNames ? `<br>${reportNames}<br>` : reportNames,
           );
 
           // Ensuite, remplacer les tokens simples comme {date} et {rapportName}
@@ -378,25 +359,15 @@ export const EmailPreview = ({
     };
 
     updateContent();
-  }, [
-    selectedTemplate,
-    selectedItems,
-    templates,
-    rapports,
-    selectedSigner,
-    variant,
-  ]);
+  }, [selectedTemplate, selectedItems, templates, rapports, selectedSigner, variant]);
 
   // Modification de l'effet qui gère les emails par défaut - Ne plus forcer l'ajout des emails
   // (variante editable uniquement ; la variante readonly pré-remplit CC, voir effet ci-dessous)
   useEffect(() => {
     if (variant === "readonly") return;
     // Ne suggérer des emails que si c'est la première sélection (toEmails est vide)
-    if (
-      selectedItems.length > 0 &&
-      toEmails.length === 1 &&
-      !toEmails[0].value
-    ) {
+    const currentToEmails = toEmailsRef.current;
+    if (selectedItems.length > 0 && currentToEmails.length === 1 && !currentToEmails[0].value) {
       const uniqueConsultants = [
         ...new Set(
           selectedItems
@@ -422,7 +393,6 @@ export const EmailPreview = ({
       // Reset quand aucun rapport sélectionné
       setToEmails([{ id: 1, value: "" }]);
     }
-    // La dépendance toEmails est délibérément omise pour éviter la boucle
   }, [selectedItems, rapports, getEmailsByUsername, variant]);
 
   // Variante readonly : pré-remplissage des CC depuis les consultants
@@ -451,11 +421,7 @@ export const EmailPreview = ({
         id: Date.now() + index,
         value: email,
       }));
-      setCcEmails(
-        emailObjects.length > 0
-          ? emailObjects
-          : [{ id: Date.now(), value: "" }],
-      );
+      setCcEmails(emailObjects.length > 0 ? emailObjects : [{ id: Date.now(), value: "" }]);
     }
   }, [selectedItems, rapports, getEmailsByUsername, variant]);
 
@@ -476,15 +442,9 @@ export const EmailPreview = ({
     const errors = [];
 
     // Vérification des emails dupliqués entre À et CC
-    const toEmailValues = toEmails
-      .filter((email) => email.value.trim())
-      .map((e) => e.value.trim());
-    const ccEmailValues = ccEmails
-      .filter((email) => email.value.trim())
-      .map((e) => e.value.trim());
-    const duplicateEmails = toEmailValues.filter((email) =>
-      ccEmailValues.includes(email),
-    );
+    const toEmailValues = toEmails.filter((email) => email.value.trim()).map((e) => e.value.trim());
+    const ccEmailValues = ccEmails.filter((email) => email.value.trim()).map((e) => e.value.trim());
+    const duplicateEmails = toEmailValues.filter((email) => ccEmailValues.includes(email));
 
     if (duplicateEmails.length > 0) {
       errors.push({
@@ -497,20 +457,12 @@ export const EmailPreview = ({
 
     // Vérification des emails invalides
     const invalidEmails = {
-      to: toEmails.filter(
-        (email) => email.value.trim() && !validateEmail(email.value),
-      ),
-      cc: ccEmails.filter(
-        (email) => email.value.trim() && !validateEmail(email.value),
-      ),
+      to: toEmails.filter((email) => email.value.trim() && !validateEmail(email.value)),
+      cc: ccEmails.filter((email) => email.value.trim() && !validateEmail(email.value)),
     };
 
     // Vérification des destinataires
-    if (
-      !toEmails.some(
-        (email) => email.value.trim() && validateEmail(email.value),
-      )
-    ) {
+    if (!toEmails.some((email) => email.value.trim() && validateEmail(email.value))) {
       errors.push({
         type: "required",
         message: "Au moins un destinataire principal est requis",
@@ -586,18 +538,12 @@ export const EmailPreview = ({
             <CheckCircle2 className="w-12 h-12" />
             <Mailbox className="w-12 h-12" />
           </div>
-          <h2 className="text-2xl font-semibold text-green-700">
-            Email envoyé avec succès !
-          </h2>
+          <h2 className="text-2xl font-semibold text-green-700">Email envoyé avec succès !</h2>
           <p className="text-slate-600 max-w-sm">
-            Votre email a été envoyé correctement. Vous pouvez maintenant
-            sélectionner d'autres rapports pour un nouvel envoi.
+            Votre email a été envoyé correctement. Vous pouvez maintenant sélectionner d'autres
+            rapports pour un nouvel envoi.
           </p>
-          <Button
-            variant="outline"
-            onClick={() => setEmailSentStatus(false)}
-            className="mt-6"
-          >
+          <Button variant="outline" onClick={() => setEmailSentStatus(false)} className="mt-6">
             Préparer un nouvel email
           </Button>
         </div>
@@ -636,11 +582,7 @@ export const EmailPreview = ({
             templates={templates}
           />
 
-          <div
-            className={`space-y-6 ${
-              !selectedTemplate ? "opacity-50 pointer-events-none" : ""
-            }`}
-          >
+          <div className={`space-y-6 ${!selectedTemplate ? "opacity-50 pointer-events-none" : ""}`}>
             <div className="flex justify-center">
               <Dialog>
                 <DialogTrigger asChild>
@@ -671,11 +613,7 @@ export const EmailPreview = ({
                           id: i + 1,
                           value: v,
                         }));
-                        setCcEmails(
-                          newEmails.length > 0
-                            ? newEmails
-                            : [{ id: 1, value: "" }],
-                        );
+                        setCcEmails(newEmails.length > 0 ? newEmails : [{ id: 1, value: "" }]);
                       }}
                       targetUser={selectedRapportsInfo[0]?.to}
                     />
@@ -698,11 +636,14 @@ export const EmailPreview = ({
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="font-medium">Sujet</label>
+                <label htmlFor="email-subject" className="font-medium">
+                  Sujet
+                </label>
                 {/* Le sujet doit rester modifiable dès qu'un modèle est
                     sélectionné, y compris dans la variante "readonly"
                     (page Emails Valides). */}
                 <Input
+                  id="email-subject"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Sujet du mail"
@@ -711,7 +652,7 @@ export const EmailPreview = ({
               </div>
 
               <div className="space-y-2">
-                <label className="font-medium">Contenu</label>
+                <span className="font-medium">Contenu</span>
                 {/* Le corps reste modifiable dans les deux variantes :
                     « editable » (modifications consultant) et « readonly »
                     (rapports validés). Le contenu généré (tableaux d'erreurs,
@@ -721,7 +662,7 @@ export const EmailPreview = ({
               </div>
 
               <div className="space-y-2">
-                <label className="font-medium">Pièces jointes</label>
+                <span className="font-medium">Pièces jointes</span>
                 <EmailAttachments
                   attachments={selectedRapportsInfo}
                   onExtensionToggle={handleExtensionToggle}
@@ -734,19 +675,13 @@ export const EmailPreview = ({
                 <div className="space-y-4">
                   <div className="flex items-center gap-2">
                     <PaperclipIcon className="h-5 w-5 text-blue-600" />
-                    <label className="font-medium text-gray-700">
-                      Documents supplémentaires
-                    </label>
+                    <span className="font-medium text-gray-700">Documents supplémentaires</span>
                   </div>
                   <FileUploadInput onUpload={handleFileUpload} />
                   {uploadedFiles.length > 0 && (
                     <div className=" mt-4 mb-5">
                       {uploadedFiles.map((file) => (
-                        <FilePreview
-                          key={file.id}
-                          file={file}
-                          onDelete={handleFileDelete}
-                        />
+                        <FilePreview key={file.id} file={file} onDelete={handleFileDelete} />
                       ))}
                     </div>
                   )}
@@ -762,13 +697,11 @@ export const EmailPreview = ({
               <div className="bg-white border border-red-200 rounded-lg overflow-hidden">
                 <div className="p-4 border-b border-red-100 bg-red-50 flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-red-500" />
-                  <h3 className="font-medium text-red-900">
-                    L'email ne peut pas être envoyé
-                  </h3>
+                  <h3 className="font-medium text-red-900">L'email ne peut pas être envoyé</h3>
                 </div>
                 <div className="p-4 space-y-4">
-                  {errors.map((error, index) => (
-                    <div key={index}>
+                  {errors.map((error) => (
+                    <div key={error.type}>
                       <p className="text-red-600 font-medium mb-2 flex items-center gap-2">
                         <error.icon className="h-4 w-4" />
                         {error.message}
@@ -776,9 +709,9 @@ export const EmailPreview = ({
                       {error.details && (
                         <div className="ml-6 flex flex-wrap gap-2">
                           {error.type === "duplicate_emails" &&
-                            error.details.duplicates.map((email, i) => (
+                            error.details.duplicates.map((email) => (
                               <Badge
-                                key={i}
+                                key={email}
                                 className="bg-orange-50 text-orange-700 border-orange-200"
                               >
                                 {email}
@@ -786,17 +719,17 @@ export const EmailPreview = ({
                             ))}
                           {error.type === "invalid_emails" && (
                             <>
-                              {error.details.to.map((email, i) => (
+                              {error.details.to.map((email) => (
                                 <Badge
-                                  key={`to-${i}`}
+                                  key={`to-${email}`}
                                   className="bg-red-50 text-red-700 border-red-200"
                                 >
                                   {email} (À)
                                 </Badge>
                               ))}
-                              {error.details.cc.map((email, i) => (
+                              {error.details.cc.map((email) => (
                                 <Badge
-                                  key={`cc-${i}`}
+                                  key={`cc-${email}`}
                                   className="bg-red-50 text-red-700 border-red-200"
                                 >
                                   {email} (CC)
@@ -820,9 +753,7 @@ export const EmailPreview = ({
               selectedRapportsInfo={selectedRapportsInfo}
               uploadedFiles={isReadonly ? uploadedFiles : []}
               status={isReadonly ? 1 : 7}
-              emailType={
-                isReadonly ? "Rapports adhérents" : "Rapports consultants"
-              }
+              emailType={isReadonly ? "Rapports adhérents" : "Rapports consultants"}
               onSuccess={handleEmailSuccess}
             />
           )}

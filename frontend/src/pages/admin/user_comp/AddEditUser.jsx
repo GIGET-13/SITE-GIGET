@@ -1,11 +1,7 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { getApiErrorMessage } from "@/utils/api-error";
+import { toast } from "@/components/toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,17 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Plus, Minus, Upload } from "lucide-react";
-import { useState, useEffect } from "react";
+import { TEMP_USERNAME_PREFIX, VIAEDOMO_ONLY_ROLE, normalizeUsernameForRole } from "@/config/roles";
+import { getApiErrorMessage } from "@/utils/api-error";
 import axios from "axios";
+import { Minus, Plus, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AvatarPreview } from "./components/AvatarPreview";
-import { toast } from "@/components/toast";
-import {
-  normalizeUsernameForRole,
-  TEMP_USERNAME_PREFIX,
-  VIAEDOMO_ONLY_ROLE,
-} from "@/config/roles";
 
 export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -75,7 +66,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
       setAvatarPreview("");
       setImagePreview("");
     }
-  }, [user, isOpen]);
+  }, [user]);
 
   const handleChange = (name, value) => {
     setFormData((prev) => {
@@ -84,10 +75,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
       if (name === "role") {
         if (value === VIAEDOMO_ONLY_ROLE) {
           next.username = normalizeUsernameForRole(value, prev.username);
-        } else if (
-          prev.role === VIAEDOMO_ONLY_ROLE &&
-          prev.username === TEMP_USERNAME_PREFIX
-        ) {
+        } else if (prev.role === VIAEDOMO_ONLY_ROLE && prev.username === TEMP_USERNAME_PREFIX) {
           next.username = "";
         }
       }
@@ -145,9 +133,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
 
     const words = username.split(" ");
     if (words.length >= 2) {
-      return (
-        words[0].charAt(0).toUpperCase() + words[1].charAt(0).toUpperCase()
-      );
+      return words[0].charAt(0).toUpperCase() + words[1].charAt(0).toUpperCase();
     }
     return username.charAt(0).toUpperCase() || "U";
   };
@@ -157,16 +143,14 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
 
     // Validation de base
     if (!formData.role) newErrors.role = "Le rôle est requis";
-    if (!formData.username)
-      newErrors.username = "Le nom d'utilisateur est requis";
+    if (!formData.username) newErrors.username = "Le nom d'utilisateur est requis";
     if (
       formData.role === VIAEDOMO_ONLY_ROLE &&
       !formData.username.toUpperCase().startsWith(TEMP_USERNAME_PREFIX)
     ) {
       newErrors.username = `Le nom d'utilisateur doit commencer par ${TEMP_USERNAME_PREFIX}`;
     }
-    if (!user && !formData.password)
-      newErrors.password = "Le mot de passe est requis";
+    if (!user && !formData.password) newErrors.password = "Le mot de passe est requis";
 
     // Au moins un email requis
     const validEmails = formData.emails.filter((email) => email.trim() !== "");
@@ -182,9 +166,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
     }
 
     if (formData.role === "Adhérent") {
-      const validAliases = formData.aliases.filter(
-        (alias) => alias.trim() !== "",
-      );
+      const validAliases = formData.aliases.filter((alias) => alias.trim() !== "");
       if (validAliases.length === 0) {
         newErrors.aliases = "Au moins un alias est requis pour ce rôle";
       }
@@ -203,7 +185,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
     setIsSubmitting(true);
     const formDataToSend = new FormData();
 
-    Object.entries(formData).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(formData)) {
       if (value !== null && value !== "") {
         if (Array.isArray(value)) {
           const filteredArray = value.filter((item) => item.trim() !== "");
@@ -217,7 +199,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
           formDataToSend.append(key, value);
         }
       }
-    });
+    }
 
     try {
       const url = user
@@ -231,7 +213,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       console.log(response);
-      if (response.data && response.data.user) {
+      if (response.data?.user) {
         onSuccess(response.data.user);
 
         // Toast de succès
@@ -278,8 +260,18 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
   };
 
   const shouldShowInitiales = formData.role === "Consultant";
-  const shouldShowAliases =
-    formData.role === "Adhérent" || formData.role === "Prestataire";
+  const shouldShowAliases = formData.role === "Adhérent" || formData.role === "Prestataire";
+
+  const emailRows = formData.emails.map((email, position) => ({
+    email,
+    position,
+    key: `email-${position}`,
+  }));
+  const aliasRows = formData.aliases.map((alias, position) => ({
+    alias,
+    position,
+    key: `alias-${position}`,
+  }));
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -332,10 +324,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
             <Label htmlFor="role" className="text-sm font-medium text-gray-700">
               Rôle *
             </Label>
-            <Select
-              value={formData.role}
-              onValueChange={(value) => handleChange("role", value)}
-            >
+            <Select value={formData.role} onValueChange={(value) => handleChange("role", value)}>
               <SelectTrigger className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                 <SelectValue placeholder="Sélectionner un rôle" />
               </SelectTrigger>
@@ -357,28 +346,19 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
                 ))}
               </SelectContent>
             </Select>
-            {errors.role && (
-              <p className="text-sm text-red-500">{errors.role}</p>
-            )}
+            {errors.role && <p className="text-sm text-red-500">{errors.role}</p>}
           </div>
 
           {/* Username */}
           <div className="space-y-2">
-            <Label
-              htmlFor="username"
-              className="text-sm font-medium text-gray-700"
-            >
+            <Label htmlFor="username" className="text-sm font-medium text-gray-700">
               Nom d'utilisateur *
             </Label>
             <Input
               id="username"
               value={formData.username}
               onChange={(e) => handleChange("username", e.target.value)}
-              placeholder={
-                formData.role === VIAEDOMO_ONLY_ROLE
-                  ? "TEMP-ERILIA-ANTIBES"
-                  : undefined
-              }
+              placeholder={formData.role === VIAEDOMO_ONLY_ROLE ? "TEMP-ERILIA-ANTIBES" : undefined}
               className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 selection:bg-blue-200"
               required
             />
@@ -387,17 +367,12 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
                 Préfixe imposé : <span className="font-semibold">{TEMP_USERNAME_PREFIX}</span>
               </p>
             )}
-            {errors.username && (
-              <p className="text-sm text-red-500">{errors.username}</p>
-            )}
+            {errors.username && <p className="text-sm text-red-500">{errors.username}</p>}
           </div>
 
           {/* Password */}
           <div className="space-y-2">
-            <Label
-              htmlFor="password"
-              className="text-sm font-medium text-gray-700"
-            >
+            <Label htmlFor="password" className="text-sm font-medium text-gray-700">
               {user ? "Nouveau mot de passe (optionnel)" : "Mot de passe *"}
             </Label>
             <Input
@@ -413,41 +388,30 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
           {/* Initiales - seulement pour Consultant */}
           {shouldShowInitiales && (
             <div className="space-y-2">
-              <Label
-                htmlFor="initiale"
-                className="text-sm font-medium text-gray-700"
-              >
+              <Label htmlFor="initiale" className="text-sm font-medium text-gray-700">
                 Initiales (2-3 caractères) *
               </Label>
               <Input
                 id="initiale"
                 value={formData.initiale}
-                onChange={(e) =>
-                  handleChange("initiale", e.target.value.toUpperCase())
-                }
+                onChange={(e) => handleChange("initiale", e.target.value.toUpperCase())}
                 minLength={2}
                 maxLength={3}
                 className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 selection:bg-blue-200"
               />
-              {errors.initiale && (
-                <p className="text-sm text-red-500">{errors.initiale}</p>
-              )}
+              {errors.initiale && <p className="text-sm text-red-500">{errors.initiale}</p>}
             </div>
           )}
 
           {/* Emails */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-gray-700">
-              Emails *
-            </Label>
-            {formData.emails.map((email, index) => (
-              <div key={index} className="flex items-center space-x-2">
+            <Label className="text-sm font-medium text-gray-700">Emails *</Label>
+            {emailRows.map(({ email, position, key }) => (
+              <div key={key} className="flex items-center space-x-2">
                 <Input
                   type="email"
                   value={email}
-                  onChange={(e) =>
-                    handleArrayChange("emails", index, e.target.value)
-                  }
+                  onChange={(e) => handleArrayChange("emails", position, e.target.value)}
                   placeholder="email@exemple.com"
                   className="flex-1 border-gray-300 focus:border-blue-500 focus:ring-blue-500 selection:bg-blue-200"
                 />
@@ -462,7 +426,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
                 {formData.emails.length > 1 && (
                   <Button
                     type="button"
-                    onClick={() => removeArrayField("emails", index)}
+                    onClick={() => removeArrayField("emails", position)}
                     size="sm"
                     className="bg-red-500 hover:bg-red-600 text-white p-2"
                   >
@@ -471,24 +435,18 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
                 )}
               </div>
             ))}
-            {errors.emails && (
-              <p className="text-sm text-red-500">{errors.emails}</p>
-            )}
+            {errors.emails && <p className="text-sm text-red-500">{errors.emails}</p>}
           </div>
 
           {/* Aliases - seulement pour Adhérent et Prestataire */}
           {shouldShowAliases && (
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">
-                Aliases *
-              </Label>
-              {formData.aliases.map((alias, index) => (
-                <div key={index} className="flex items-center space-x-2">
+              <Label className="text-sm font-medium text-gray-700">Aliases *</Label>
+              {aliasRows.map(({ alias, position, key }) => (
+                <div key={key} className="flex items-center space-x-2">
                   <Input
                     value={alias}
-                    onChange={(e) =>
-                      handleArrayChange("aliases", index, e.target.value)
-                    }
+                    onChange={(e) => handleArrayChange("aliases", position, e.target.value)}
                     placeholder="Alias"
                     className="flex-1 border-gray-300 focus:border-blue-500 focus:ring-blue-500 selection:bg-blue-200"
                   />
@@ -503,7 +461,7 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
                   {formData.aliases.length > 1 && (
                     <Button
                       type="button"
-                      onClick={() => removeArrayField("aliases", index)}
+                      onClick={() => removeArrayField("aliases", position)}
                       size="sm"
                       className="bg-red-500 hover:bg-red-600 text-white p-2"
                     >
@@ -512,15 +470,11 @@ export const AddEditUser = ({ isOpen, onClose, user, onSuccess }) => {
                   )}
                 </div>
               ))}
-              {errors.aliases && (
-                <p className="text-sm text-red-500">{errors.aliases}</p>
-              )}
+              {errors.aliases && <p className="text-sm text-red-500">{errors.aliases}</p>}
             </div>
           )}
 
-          {errors.submit && (
-            <p className="text-sm text-red-500 mt-2">{errors.submit}</p>
-          )}
+          {errors.submit && <p className="text-sm text-red-500 mt-2">{errors.submit}</p>}
 
           {/* Action Buttons */}
           <div className="flex space-x-3 pt-4">

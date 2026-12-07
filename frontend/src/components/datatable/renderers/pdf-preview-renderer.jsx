@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion, AnimatePresence } from "framer-motion";
 import * as Tooltip from "@radix-ui/react-tooltip";
+import { AnimatePresence, motion } from "framer-motion";
 import { Eye, X } from "lucide-react";
+import React, { useState, useEffect } from "react";
 
 // Store global pour conserver les PDFs par nom de fichier
 const pdfStore = {};
@@ -39,6 +39,7 @@ export const PdfPreviewRenderer = ({
       <Tooltip.Root>
         <Tooltip.Trigger asChild>
           <button
+            type="button"
             onClick={handleViewPdf}
             className="flex justify-center items-center cursor-pointer"
           >
@@ -71,6 +72,7 @@ export const PdfPreviewRenderer = ({
                   className="h-[90vh] fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-2xl max-w-4xl w-full p-8 z-50"
                 >
                   <button
+                    type="button"
                     onClick={() => setShowModal(false)}
                     className="absolute top-2 right-2 text-red-500 hover:text-red-700 bg-white rounded-full p-1 z-10"
                   >

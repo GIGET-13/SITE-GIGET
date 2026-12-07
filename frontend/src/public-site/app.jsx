@@ -1,8 +1,8 @@
-import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import Footer from "./components/layout/Footer";
 import Header from "./components/layout/Header";
 import Hero from "./components/sections/Hero";
-import Footer from "./components/layout/Footer";
 import { LocationProvider } from "./context/LocationContext";
 
 function PublicSiteApp() {
@@ -10,7 +10,9 @@ function PublicSiteApp() {
   const isHome = location.pathname === "/";
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (location.pathname) {
+      window.scrollTo(0, 0);
+    }
   }, [location.pathname]);
 
   return (

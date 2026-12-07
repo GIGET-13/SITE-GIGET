@@ -1,15 +1,15 @@
-import { useState } from "react";
 import { Datatable } from "@/components/datatable/datatable";
-import { AddEditUser } from "./user_comp/AddEditUser";
-import { DeleteUserDialog } from "./user_comp/DeleteUserDialog";
-import { useUserActions } from "./user_comp/hooks/useUserActions";
-import { useUsers } from "./user_comp/hooks/useUsers";
-import { UserAvatar } from "./user_comp/components/UserAvatar";
-import { EmailList } from "./user_comp/components/EmailList";
-import { AliasList } from "./user_comp/components/AliasList";
-import { UserActions } from "./user_comp/components/UserActions";
 import { Button } from "@/components/ui/button";
 import { UserPlus } from "lucide-react";
+import { useState } from "react";
+import { AddEditUser } from "./user_comp/AddEditUser";
+import { DeleteUserDialog } from "./user_comp/DeleteUserDialog";
+import { AliasList } from "./user_comp/components/AliasList";
+import { EmailList } from "./user_comp/components/EmailList";
+import { UserActions } from "./user_comp/components/UserActions";
+import { UserAvatar } from "./user_comp/components/UserAvatar";
+import { useUserActions } from "./user_comp/hooks/useUserActions";
+import { useUsers } from "./user_comp/hooks/useUsers";
 
 export const UsersPage = () => {
   const {
@@ -26,13 +26,8 @@ export const UsersPage = () => {
 
   const [dialogState, setDialogState] = useState({ isOpen: false, user: null });
 
-  const {
-    deleteDialog,
-    isDeleting,
-    openDeleteDialog,
-    closeDeleteDialog,
-    confirmDelete,
-  } = useUserActions(removeUser);
+  const { deleteDialog, isDeleting, openDeleteDialog, closeDeleteDialog, confirmDelete } =
+    useUserActions(removeUser);
 
   const handleUserSaved = (savedUser) => {
     if (dialogState.user) {
@@ -146,7 +141,7 @@ export const UsersPage = () => {
   if (!loaded) {
     return (
       <div className="flex justify-center items-center min-h-[80vh]">
-        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

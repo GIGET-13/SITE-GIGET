@@ -19,9 +19,14 @@ const API_GIGET_ALLOWED_ROLES = new Set(["Administrateur", "Consultant"]);
 // `giget/frontend/src/config/portal-access.js` : une liste divergente ferait
 // apparaître ou disparaître l'accès API GIGET selon le service qui répond.
 // L'alignement des copies est vérifié par `documentation/scripts/check-docs.mjs`.
-const API_GIGET_EXCEPTION_USERNAMES = new Set(["paca_ascenseurs", "l'ascensoriste", "kone", "unicil"]);
+const API_GIGET_EXCEPTION_USERNAMES = new Set([
+  "paca_ascenseurs",
+  "l'ascensoriste",
+  "kone",
+  "unicil",
+]);
 
-export function normalizePortalUsername(username) {
+function normalizePortalUsername(username) {
   return String(username || "")
     .trim()
     .toLowerCase();
@@ -49,12 +54,12 @@ export function isValidUsernameForRole(role, username) {
     .startsWith(VIAEDOMO_ONLY_USERNAME_PREFIX);
 }
 
-export function isApiGigetExceptionalUsername(username) {
+function isApiGigetExceptionalUsername(username) {
   return API_GIGET_EXCEPTION_USERNAMES.has(normalizePortalUsername(username));
 }
 
 /** Clés canoniques des espaces, partagées avec les fronts (giget / viaedomo / api-giget). */
-export const PORTAL_KEYS = Object.freeze({
+const PORTAL_KEYS = Object.freeze({
   GIGET: "giget",
   VIAEDOMO: "viaedomo",
   API_GIGET: "apiGiget",
@@ -88,14 +93,19 @@ const VIAEDOMO_ALLOWED_ROLES = new Set([
  * @param {string} [maybeUsername]
  * @returns {boolean}
  */
-export function isViaedomoOnlyAccount(userOrRole, maybeUsername) {
+function isViaedomoOnlyAccount(userOrRole, maybeUsername) {
   const role = typeof userOrRole === "object" && userOrRole !== null ? userOrRole.role : userOrRole;
   const username =
     typeof userOrRole === "object" && userOrRole !== null ? userOrRole.username : maybeUsername;
 
   return (
-    String(role || "").trim().toUpperCase() === VIAEDOMO_ONLY_ROLE ||
-    String(username || "").trim().toUpperCase().startsWith(VIAEDOMO_ONLY_USERNAME_PREFIX)
+    String(role || "")
+      .trim()
+      .toUpperCase() === VIAEDOMO_ONLY_ROLE ||
+    String(username || "")
+      .trim()
+      .toUpperCase()
+      .startsWith(VIAEDOMO_ONLY_USERNAME_PREFIX)
   );
 }
 

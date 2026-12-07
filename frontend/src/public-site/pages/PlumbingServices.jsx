@@ -1,7 +1,7 @@
-import PageBanner from "../components/sections/PageBanner";
+import { motion } from "framer-motion";
 import ContentSection from "../components/layout/ContentSection";
 import TwoColumnGrid from "../components/layout/TwoColumnGrid";
-import { motion } from "framer-motion";
+import PageBanner from "../components/sections/PageBanner";
 
 import ExpandableFeatureCard from "../components/ui/ExpandableFeatureCard";
 import { CheckBadgeIcon } from "../icons/CheckBadgeIcon";
@@ -35,17 +35,15 @@ const PlumbingServices = () => (
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, delay: 0.5 }}
         >
-          <h2 className="text-4xl font-serif text-[#004e64] mb-6">
-            L'Approche Viae Domo
-          </h2>
+          <h2 className="text-4xl font-serif text-[#004e64] mb-6">L'Approche Viae Domo</h2>
           <p className="text-slate-600 text-lg leading-relaxed mb-6">
-            Face à la demande de nos adhérents le GIGET a développé "Viae Domo". C'est un service dédié à
-            l'entretien préventif et curatif (en cas d'appel on intervient) de la robinetterie et des points d'eau du logement.
+            Face à la demande de nos adhérents le GIGET a développé "Viae Domo". C'est un service
+            dédié à l'entretien préventif et curatif (en cas d'appel on intervient) de la
+            robinetterie et des points d'eau du logement.
           </p>
           <p className="text-slate-600 text-lg leading-relaxed mt-6">
-            L'objectif est double : améliorer le confort des locataires en
-            réduisant les fuites, et maîtriser les charges récupérables pour les
-            bailleurs.
+            L'objectif est double : améliorer le confort des locataires en réduisant les fuites, et
+            maîtriser les charges récupérables pour les bailleurs.
           </p>
         </motion.div>
       </TwoColumnGrid>

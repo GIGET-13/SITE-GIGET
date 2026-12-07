@@ -1,37 +1,19 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-import { getApiErrorMessage, readApiErrorMessage } from "@/utils/api-error";
+import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
+import { toast } from "@/components/toast";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Calendar,
-  Building,
-  MapPin,
-  FileText,
-  ChevronRight,
-  ClipboardList,
-  Info,
-  Mail,
-  TriangleAlert,
-  XCircle,
-  FilePlus,
-  FileMinus,
-  Eye,
-  EyeOff,
-  Link2,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -39,11 +21,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { toast } from "@/components/toast";
 import { associateReserve, fetchReservePreview } from "@/pages/reserves/shared/reserves-api";
+import { getApiErrorMessage, readApiErrorMessage } from "@/utils/api-error";
+import axios from "axios";
+import {
+  Building,
+  Calendar,
+  ChevronRight,
+  ClipboardList,
+  Eye,
+  EyeOff,
+  FileMinus,
+  FilePlus,
+  FileText,
+  Info,
+  Link2,
+  Mail,
+  MapPin,
+  TriangleAlert,
+  XCircle,
+} from "lucide-react";
+import React, { useState, useEffect } from "react";
 import { formatRelativeDate } from "../utils/dateUtils";
 import { renderExtensionBadges } from "../utils/extensionUtils";
-import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
 
 /** Extensions considérées comme porteuses de réserves. */
 const RESERVE_EXCEL_EXTENSIONS = ["xlsx", "xls", "xlsm", "xlsb"];
@@ -80,7 +80,7 @@ export const RapportEditDialog = ({
   // La modale s'auto-répare : si l'indicateur n'a jamais été persisté, l'aperçu
   // du classeur suffit à afficher les réserves et les selects d'association.
   const hasExcel = (rapport.extensions || []).some((extension) =>
-    RESERVE_EXCEL_EXTENSIONS.includes(String(extension || "").toLowerCase())
+    RESERVE_EXCEL_EXTENSIONS.includes(String(extension || "").toLowerCase()),
   );
   const reserveFromRow = rapport.reserve_detected === true;
   const reserveFromPreview =
@@ -207,8 +207,7 @@ export const RapportEditDialog = ({
       await onRapportUpdated?.();
     } catch (error) {
       toast.error("Association impossible", {
-        description:
-          getApiErrorMessage(error) || error.message || "Réessayez dans un instant.",
+        description: getApiErrorMessage(error) || error.message || "Réessayez dans un instant.",
       });
     } finally {
       setAssociating(false);
@@ -265,7 +264,7 @@ export const RapportEditDialog = ({
 
     try {
       const payload = {
-        status: parseInt(status, 10),
+        status: Number.parseInt(status, 10),
         errors: errors.filter((e) => e.trim() !== ""),
         ...(prestataireId ? { prestataireId } : {}),
         ...(adherentId ? { adherentId } : {}),
@@ -289,10 +288,7 @@ export const RapportEditDialog = ({
       });
     } catch (err) {
       toast.error("Erreur :", {
-        description:
-          getApiErrorMessage(err) ||
-          err.message ||
-          "Problème de communication.",
+        description: getApiErrorMessage(err) || err.message || "Problème de communication.",
       });
       setProcessingNext(false);
     } finally {
@@ -300,14 +296,18 @@ export const RapportEditDialog = ({
     }
   };
 
+  const errorRows = errors.map((value, position) => ({
+    value,
+    position,
+    key: `error-${position}`,
+  }));
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={pdfVisible ? "md:max-w-[95vw] w-[95vw]" : "md:max-w-3xl"}>
         <div
           className={
-            pdfVisible
-              ? "flex max-h-[90vh] overflow-hidden"
-              : "flex max-h-[80vh] overflow-hidden"
+            pdfVisible ? "flex max-h-[90vh] overflow-hidden" : "flex max-h-[80vh] overflow-hidden"
           }
         >
           {/* -- PDF panel, collapsible -- */}
@@ -319,6 +319,7 @@ export const RapportEditDialog = ({
             {/* toggle handle */}
             <div className="m-auto min-h-[50px] flex items-center justify-center">
               <button
+                type="button"
                 onClick={() => setPdfVisible((v) => !v)}
                 className="p-2 hover:bg-gray-200 rounded"
                 aria-label={pdfVisible ? "Masquer le PDF" : "Afficher le PDF"}
@@ -339,6 +340,7 @@ export const RapportEditDialog = ({
                   </div>
                 ) : pdfUrl ? (
                   <iframe
+                    title="Aperçu PDF du rapport"
                     src={`${pdfUrl}#zoom=75&toolbar=0&navpanes=0`}
                     className="w-full h-full border-none"
                     style={{
@@ -359,9 +361,7 @@ export const RapportEditDialog = ({
             <DialogHeader className="px-6 py-4 border-b flex items-center justify-between">
               <div className="flex items-center">
                 <FileText className="h-5 w-5 text-blue-600 mr-2" />
-                <DialogTitle className="text-xl font-bold">
-                  Édition du rapport
-                </DialogTitle>
+                <DialogTitle className="text-xl font-bold">Édition du rapport</DialogTitle>
               </div>
               {!pdfVisible && (
                 <div className="flex items-center gap-2">
@@ -409,20 +409,16 @@ export const RapportEditDialog = ({
                       value: rapport.residency,
                       icon: <Building className="h-4 w-4 text-gray-500" />,
                     },
-                  ].map((f, i) => (
-                    <div key={i} className="space-y-1">
-                      <Label className="text-sm text-gray-500 block">
-                        {f.label}
-                      </Label>
+                  ].map((f) => (
+                    <div key={f.label} className="space-y-1">
+                      <Label className="text-sm text-gray-500 block">{f.label}</Label>
                       <div className="relative">
                         <Input
                           value={f.value}
                           readOnly
                           className="pl-9 bg-white focus:ring-0 cursor-default"
                         />
-                        <div className="absolute left-2.5 top-2.5">
-                          {f.icon}
-                        </div>
+                        <div className="absolute left-2.5 top-2.5">{f.icon}</div>
                         {f.label === "Date" && (
                           <span className="absolute right-2.5 top-2.5 text-xs text-gray-500">
                             {formatRelativeDate(rapport.date)}
@@ -435,9 +431,7 @@ export const RapportEditDialog = ({
 
                 {/* -- Extensions -- */}
                 <div>
-                  <Label className="text-sm text-gray-500 block">
-                    Extensions
-                  </Label>
+                  <Label className="text-sm text-gray-500 block">Extensions</Label>
                   <div className="p-3 border rounded-md border-gray-200">
                     <div className="flex flex-wrap gap-2">
                       {renderExtensionBadges(rapport.extensions || [])}
@@ -454,8 +448,8 @@ export const RapportEditDialog = ({
                     </Label>
                     <div className="p-3 border border-amber-200 rounded-md bg-amber-50 mt-2">
                       <ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-                        {rapport.errors.map((error, index) => (
-                          <li key={index}>{error}</li>
+                        {rapport.errors.map((error) => (
+                          <li key={error}>{error}</li>
                         ))}
                       </ul>
                     </div>
@@ -499,8 +493,8 @@ export const RapportEditDialog = ({
 
                     {reservePreview?.scope && reservePreview.scope.filtered === false ? (
                       <p className="text-xs text-amber-700">
-                        Filtre résidence/localisation inactif : le rapport n'a pas de résidence ou de
-                        localisation enregistrée.
+                        Filtre résidence/localisation inactif : le rapport n'a pas de résidence ou
+                        de localisation enregistrée.
                       </p>
                     ) : null}
 
@@ -517,8 +511,8 @@ export const RapportEditDialog = ({
                           Réserves à rattacher
                         </p>
                         <ul className="list-disc pl-5 text-sm text-blue-900 max-h-40 overflow-y-auto">
-                          {(reservePreview?.lines || []).map((line, index) => (
-                            <li key={index}>
+                          {(reservePreview?.lines || []).map((line) => (
+                            <li key={`${line.type}-${line.description}`}>
                               <span className="font-medium">
                                 {line.type === "contrat" ? "[contrat]" : "[propriétaire]"}
                               </span>{" "}
@@ -564,13 +558,13 @@ export const RapportEditDialog = ({
                         reservePreview?.detected?.prestataireName &&
                         reservePreview.detected.prestataireName !==
                           prestataires.find((user) => user._id === prestataireId)?.username ? (
-                          <label className="flex items-center gap-2 text-xs cursor-pointer">
+                          <div className="flex items-center gap-2 text-xs cursor-pointer">
                             <Checkbox
                               checked={aliasPrestataire}
                               onCheckedChange={(value) => setAliasPrestataire(Boolean(value))}
                             />
                             Ajouter « {reservePreview.detected.prestataireName} » comme alias
-                          </label>
+                          </div>
                         ) : null}
                       </div>
 
@@ -602,21 +596,21 @@ export const RapportEditDialog = ({
                         reservePreview?.detected?.adherentName &&
                         reservePreview.detected.adherentName !==
                           adherents.find((user) => user._id === adherentId)?.username ? (
-                          <label className="flex items-center gap-2 text-xs cursor-pointer">
+                          <div className="flex items-center gap-2 text-xs cursor-pointer">
                             <Checkbox
                               checked={aliasAdherent}
                               onCheckedChange={(value) => setAliasAdherent(Boolean(value))}
                             />
                             Ajouter « {reservePreview.detected.adherentName} » comme alias
-                          </label>
+                          </div>
                         ) : null}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs text-muted-foreground">
-                        Tant que les deux comptes ne sont pas associés, la validation (statuts
-                        « Valide avec mail » et « Valide sans mail ») est bloquée.
+                        Tant que les deux comptes ne sont pas associés, la validation (statuts «
+                        Valide avec mail » et « Valide sans mail ») est bloquée.
                       </p>
                       <Button
                         onClick={handleAssociate}
@@ -640,11 +634,7 @@ export const RapportEditDialog = ({
                     <Info className="h-5 w-5 text-blue-500 mr-2" />
                     <h3 className="text-lg font-medium">Modifier le statut</h3>
                   </div>
-                  <RadioGroup
-                    value={status}
-                    onValueChange={setStatus}
-                    className="space-y-3"
-                  >
+                  <RadioGroup value={status} onValueChange={setStatus} className="space-y-3">
                     {[
                       {
                         id: "0",
@@ -658,11 +648,7 @@ export const RapportEditDialog = ({
                         icon: <Mail className="h-5 w-5 text-blue-600 mr-2" />,
                         title: (
                           <>
-                            Valide{" "}
-                            <span className="text-red-600 font-semibold">
-                              SANS
-                            </span>{" "}
-                            mail
+                            Valide <span className="text-red-600 font-semibold">SANS</span> mail
                           </>
                         ),
                         desc: "Validé sans notification",
@@ -673,11 +659,7 @@ export const RapportEditDialog = ({
                         icon: <Mail className="h-5 w-5 text-blue-600 mr-2" />,
                         title: (
                           <>
-                            Valide{" "}
-                            <span className="text-green-600 font-semibold">
-                              AVEC
-                            </span>{" "}
-                            mail
+                            Valide <span className="text-green-600 font-semibold">AVEC</span> mail
                           </>
                         ),
                         desc: "Un mail sera envoyé",
@@ -685,9 +667,7 @@ export const RapportEditDialog = ({
                       },
                       {
                         id: "7",
-                        icon: (
-                          <TriangleAlert className="h-5 w-5 text-amber-600 mr-2" />
-                        ),
+                        icon: <TriangleAlert className="h-5 w-5 text-amber-600 mr-2" />,
                         title: "Modifications consultant",
                         desc: "Des corrections requises",
                         color: "amber",
@@ -709,9 +689,7 @@ export const RapportEditDialog = ({
                           {opt.icon}
                           <div>
                             <div className="font-medium">{opt.title}</div>
-                            <div className="text-sm text-gray-500">
-                              {opt.desc}
-                            </div>
+                            <div className="text-sm text-gray-500">{opt.desc}</div>
                           </div>
                         </Label>
                       </div>
@@ -724,11 +702,11 @@ export const RapportEditDialog = ({
                         <XCircle className="h-5 w-5 text-amber-600 mr-2" />
                         Erreurs à corriger
                       </Label>
-                      {errors.map((e, i) => (
-                        <div key={i} className="flex items-center gap-2">
+                      {errorRows.map(({ value, position, key }) => (
+                        <div key={key} className="flex items-center gap-2">
                           <Input
-                            value={e}
-                            onChange={(ev) => updateError(i, ev.target.value)}
+                            value={value}
+                            onChange={(ev) => updateError(position, ev.target.value)}
                             placeholder="Décrivez l'erreur"
                             className="flex-grow"
                           />
@@ -736,7 +714,7 @@ export const RapportEditDialog = ({
                             variant="ghost"
                             size="sm"
                             className="text-red-500"
-                            onClick={() => removeErrorField(i)}
+                            onClick={() => removeErrorField(position)}
                           >
                             <FileMinus className="h-5 w-5" />
                           </Button>
@@ -757,11 +735,7 @@ export const RapportEditDialog = ({
             </ScrollArea>
 
             <DialogFooter className="py-4 px-6 border-t flex justify-between">
-              <Button
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                disabled={isSubmitting}
-              >
+              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
                 Annuler
               </Button>
               <div className="flex flex-col items-end gap-1">
@@ -771,9 +745,7 @@ export const RapportEditDialog = ({
                     onClick={() => handleSubmit(false)}
                     className="bg-blue-600 text-white hover:bg-blue-700"
                   >
-                    {isSubmitting && !processingNext
-                      ? "Traitement..."
-                      : "Confirmer et quitter"}
+                    {isSubmitting && !processingNext ? "Traitement..." : "Confirmer et quitter"}
                   </Button>
                   <Button
                     disabled={status === "0" || isSubmitting || reserveBlocked}
@@ -781,12 +753,8 @@ export const RapportEditDialog = ({
                     type="button"
                     className="bg-green-600 text-white hover:bg-green-700"
                   >
-                    {processingNext
-                      ? "Passage au suivant..."
-                      : "Confirmer et suivant"}
-                    {!processingNext && (
-                      <ChevronRight className="ml-1 h-4 w-4" />
-                    )}
+                    {processingNext ? "Passage au suivant..." : "Confirmer et suivant"}
+                    {!processingNext && <ChevronRight className="ml-1 h-4 w-4" />}
                   </Button>
                 </div>
                 {reserveBlocked ? (

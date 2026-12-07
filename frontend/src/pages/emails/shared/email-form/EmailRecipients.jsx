@@ -1,6 +1,6 @@
-import React from "react";
 import { Input } from "@/components/ui/input";
 import { X } from "lucide-react";
+import React from "react";
 
 export const EmailRecipients = ({ type, emails, setEmails }) => {
   // Ajout d'un champ email
@@ -10,21 +10,17 @@ export const EmailRecipients = ({ type, emails, setEmails }) => {
 
   // Modification d'un email
   const handleChange = (id, value) => {
-    setEmails(
-      emails.map((email) => (email.id === id ? { ...email, value } : email))
-    );
+    setEmails(emails.map((email) => (email.id === id ? { ...email, value } : email)));
   };
 
   // Suppression d'un champ email - supprime maintenant tous les emails, plus de cas spécial
   const handleRemove = (id) => {
-    setEmails(
-      emails.length > 1 ? emails.filter((email) => email.id !== id) : emails
-    );
+    setEmails(emails.length > 1 ? emails.filter((email) => email.id !== id) : emails);
   };
 
   return (
     <div>
-      <label className="font-medium">{type}</label>
+      <span className="font-medium">{type}</span>
       <div className="space-y-2 mt-1">
         {emails.map((email, idx) => (
           <div key={email.id} className="flex items-center gap-2">
@@ -33,9 +29,7 @@ export const EmailRecipients = ({ type, emails, setEmails }) => {
                 type="email"
                 value={email.value}
                 onChange={(e) => handleChange(email.id, e.target.value)}
-                placeholder={`Adresse email ${type}${
-                  emails.length > 1 ? ` #${idx + 1}` : ""
-                }`}
+                placeholder={`Adresse email ${type}${emails.length > 1 ? ` #${idx + 1}` : ""}`}
                 className="w-full"
                 autoComplete="off"
               />

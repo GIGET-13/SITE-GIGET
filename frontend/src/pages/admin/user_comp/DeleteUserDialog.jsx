@@ -9,13 +9,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export const DeleteUserDialog = ({
-  isOpen,
-  user,
-  onClose,
-  onConfirm,
-  isDeleting,
-}) => {
+export const DeleteUserDialog = ({ isOpen, user, onClose, onConfirm, isDeleting }) => {
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent>

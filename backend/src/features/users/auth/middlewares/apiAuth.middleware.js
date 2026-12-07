@@ -26,7 +26,7 @@ const warnedLegacyIdentityRoutes = new Set();
  * @param {import("express").Request["headers"]} headers
  * @returns {string|null}
  */
-export function readBearerToken(headers) {
+function readBearerToken(headers) {
   const authHeader = String(headers?.authorization || "");
 
   if (!authHeader.startsWith("Bearer ")) {

@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import { ArrowRightIcon } from "../../icons/ArrowRightIcon";
 import { PORTAL_RESUME_PATH } from "@/config/portals";
 import { resolveAuthUser } from "@/utils/auth-kit";
+import { useEffect, useState } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowRightIcon } from "../../icons/ArrowRightIcon";
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -56,22 +56,15 @@ const Header = () => {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 w-full z-50 ${location.pathname === "/" ? "transition-all duration-700" : "transition-[padding,box-shadow] duration-300"} ${scrolled || location.pathname !== "/" || mobileMenuOpen
+        className={`fixed top-0 left-0 w-full z-50 ${location.pathname === "/" ? "transition-all duration-700" : "transition-[padding,box-shadow] duration-300"} ${
+          scrolled || location.pathname !== "/" || mobileMenuOpen
             ? "py-3 glass-panel bg-white/95 shadow-sm"
             : "py-6 bg-transparent"
-          }`}
+        }`}
       >
         <div className="max-w-[1400px] mx-auto px-6 flex justify-between items-center">
-          <Link
-            to="/"
-            onClick={handleNavClick}
-            className="z-50 relative flex-shrink-0"
-          >
-            <img
-              src="/GIGET_LOGO.png"
-              alt="GIGET Logo"
-              className="h-10 w-auto"
-            />
+          <Link to="/" onClick={handleNavClick} className="z-50 relative flex-shrink-0">
+            <img src="/GIGET_LOGO.png" alt="GIGET Logo" className="h-10 w-auto" />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-6 xl:gap-8 flex-grow justify-center">
@@ -80,14 +73,16 @@ const Header = () => {
                 key={link.to}
                 to={link.to}
                 onClick={handleNavClick}
-                className={`text-xs font-medium uppercase tracking-widest hover:text-giget-red transition-all duration-300 relative group ${isActive(link.to) ? "text-giget-red" : "text-giget-blue"
-                  }`}
+                className={`text-xs font-medium uppercase tracking-widest hover:text-giget-red transition-all duration-300 relative group ${
+                  isActive(link.to) ? "text-giget-red" : "text-giget-blue"
+                }`}
               >
                 {link.label}
                 <span
-                  className={`absolute -bottom-2 left-0 h-[1px] bg-giget-red transition-all duration-300 ${isActive(link.to) ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                ></span>
+                  className={`absolute -bottom-2 left-0 h-[1px] bg-giget-red transition-all duration-300 ${
+                    isActive(link.to) ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
               </Link>
             ))}
           </nav>
@@ -107,31 +102,36 @@ const Header = () => {
           </div>
 
           <button
+            type="button"
             className="lg:hidden text-giget-blue z-50 relative p-2"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
           >
             <div className="space-y-1.5">
               <span
-                className={`block w-8 h-0.5 bg-giget-blue transition-transform duration-300 ${mobileMenuOpen ? "rotate-45 translate-y-2" : ""
-                  }`}
-              ></span>
+                className={`block w-8 h-0.5 bg-giget-blue transition-transform duration-300 ${
+                  mobileMenuOpen ? "rotate-45 translate-y-2" : ""
+                }`}
+              />
               <span
-                className={`block w-8 h-0.5 bg-giget-blue transition-opacity duration-300 ${mobileMenuOpen ? "opacity-0" : ""
-                  }`}
-              ></span>
+                className={`block w-8 h-0.5 bg-giget-blue transition-opacity duration-300 ${
+                  mobileMenuOpen ? "opacity-0" : ""
+                }`}
+              />
               <span
-                className={`block w-8 h-0.5 bg-giget-blue transition-transform duration-300 ${mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
-                  }`}
-              ></span>
+                className={`block w-8 h-0.5 bg-giget-blue transition-transform duration-300 ${
+                  mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
+                }`}
+              />
             </div>
           </button>
         </div>
       </header>
 
       <div
-        className={`fixed inset-0 bg-white z-40 transition-transform duration-500 ease-in-out lg:hidden flex flex-col justify-start pt-32 md:pt-40 items-center h-[100dvh] w-screen overflow-hidden overscroll-none ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+        className={`fixed inset-0 bg-white z-40 transition-transform duration-500 ease-in-out lg:hidden flex flex-col justify-start pt-32 md:pt-40 items-center h-[100dvh] w-screen overflow-hidden overscroll-none ${
+          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
       >
         <nav className="flex flex-col gap-8 text-center px-6 w-full max-w-md">
           {navLinks.map((link) => (
@@ -139,8 +139,9 @@ const Header = () => {
               key={link.to}
               to={link.to}
               onClick={handleNavClick}
-              className={`text-2xl font-serif font-bold ${isActive(link.to) ? "text-giget-red" : "text-giget-blue"
-                }`}
+              className={`text-2xl font-serif font-bold ${
+                isActive(link.to) ? "text-giget-red" : "text-giget-blue"
+              }`}
             >
               {link.label}
             </Link>

@@ -1,24 +1,24 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Command, CommandInput } from "@/components/ui/command";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  BookOpen,
+  Briefcase,
+  Building,
+  Crown,
+  Filter,
+  Lock,
   Mail,
   Search,
-  Users,
-  User,
-  X,
-  UserCheck,
-  Building,
-  Wrench,
-  Crown,
-  Briefcase,
   Target,
-  Lock,
-  BookOpen,
-  Filter,
+  User,
+  UserCheck,
+  Users,
+  Wrench,
+  X,
 } from "lucide-react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { Command, CommandInput } from "@/components/ui/command";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 
 const ROLES_ORDER = [
   "Administrateur",
@@ -38,6 +38,10 @@ const ROLE_ICONS = {
   Plomberie: Wrench,
 };
 
+const formatUsername = (username) => {
+  return username.replace(/_/g, " ").toUpperCase();
+};
+
 export const EmailSelector = ({
   emailsByRole,
   selectedTo,
@@ -51,22 +55,21 @@ export const EmailSelector = ({
   const [activeRole, setActiveRole] = useState("Adhérent");
   const [openAccordions, setOpenAccordions] = useState(new Set());
 
-  const formatUsername = (username) => {
-    return username.replace(/_/g, " ").toUpperCase();
-  };
-
   const highlightText = (text, term) => {
     if (!term) return text;
     const parts = text.split(new RegExp(`(${term})`, "gi"));
-    return parts.map((part, i) =>
-      part.toLowerCase() === term.toLowerCase() ? (
-        <mark key={i} className="bg-yellow-200 px-1 rounded">
+    const occurrences = new Map();
+    return parts.map((part) => {
+      const occurrence = occurrences.get(part) ?? 0;
+      occurrences.set(part, occurrence + 1);
+      return part.toLowerCase() === term.toLowerCase() ? (
+        <mark key={`${part}-${occurrence}`} className="bg-yellow-200 px-1 rounded">
           {part}
         </mark>
       ) : (
         part
-      )
-    );
+      );
+    });
   };
 
   const toggleEmail = (email, field) => {
@@ -107,17 +110,15 @@ export const EmailSelector = ({
   };
 
   const getSelectedEmailsCount = (user) => {
-    return user.emails.filter(
-      (email) => selectedTo.includes(email) || selectedCc.includes(email)
-    ).length;
+    return user.emails.filter((email) => selectedTo.includes(email) || selectedCc.includes(email))
+      .length;
   };
 
-  const isTargetUser = (username) => {
-    return (
-      username.replace(/_/g, " ").toUpperCase() ===
-      targetUser?.replace(/_/g, " ").toUpperCase()
-    );
-  };
+  const targetUsername = targetUser ? formatUsername(targetUser) : "";
+  const isTargetUser = useCallback(
+    (username) => formatUsername(username) === targetUsername,
+    [targetUsername],
+  );
 
   const removeFromTo = (email) => {
     onChangeTo(selectedTo.filter((e) => e !== email));
@@ -129,19 +130,16 @@ export const EmailSelector = ({
 
   // Auto-sélectionner l'email principal du consultant
   useEffect(() => {
-    if (targetUser && emailsByRole["Consultant"]) {
-      const consultantUsers = emailsByRole["Consultant"];
+    if (targetUser && emailsByRole.Consultant) {
+      const consultantUsers = emailsByRole.Consultant;
       const targetUserData = consultantUsers.find(
-        (user) => formatUsername(user.username) === formatUsername(targetUser)
+        (user) => formatUsername(user.username) === formatUsername(targetUser),
       );
 
       if (targetUserData && targetUserData.emails.length > 0) {
         const mainEmail = targetUserData.emails[0];
         // Ajouter automatiquement l'email principal dans "À" s'il n'y est pas déjà
-        if (
-          !selectedTo.includes(mainEmail) &&
-          !selectedCc.includes(mainEmail)
-        ) {
+        if (!selectedTo.includes(mainEmail) && !selectedCc.includes(mainEmail)) {
           onChangeTo([...selectedTo, mainEmail]);
         }
       }
@@ -161,14 +159,13 @@ export const EmailSelector = ({
         emails: user.emails.filter(
           (email) =>
             email.toLowerCase().includes(emailTerm) ||
-            user.username.toLowerCase().includes(emailTerm)
+            user.username.toLowerCase().includes(emailTerm),
         ),
       }))
       .filter((user) => {
         const hasMatchingEmails = user.emails.length > 0;
         const hasMatchingUsername =
-          usernameTerm === "" ||
-          user.formattedUsername.toLowerCase().includes(usernameTerm);
+          usernameTerm === "" || user.formattedUsername.toLowerCase().includes(usernameTerm);
         return hasMatchingEmails && hasMatchingUsername;
       });
   }, [emailsByRole, activeRole, search, usernameFilter]);
@@ -179,12 +176,10 @@ export const EmailSelector = ({
     const term = search.trim().toLowerCase();
     const userMap = new Map();
 
-    ROLES_ORDER.forEach((role) => {
+    for (const role of ROLES_ORDER) {
       if (emailsByRole[role]) {
-        emailsByRole[role].forEach((user) => {
-          const matchingEmails = user.emails.filter((email) =>
-            email.toLowerCase().includes(term)
-          );
+        for (const user of emailsByRole[role]) {
+          const matchingEmails = user.emails.filter((email) => email.toLowerCase().includes(term));
           const usernameMatches = user.username.toLowerCase().includes(term);
 
           if (matchingEmails.length > 0 || usernameMatches) {
@@ -196,9 +191,9 @@ export const EmailSelector = ({
               emails: matchingEmails, // uniquement les emails qui correspondent
             });
           }
-        });
+        }
       }
-    });
+    }
 
     return Array.from(userMap.values());
   }, [emailsByRole, search]);
@@ -206,11 +201,9 @@ export const EmailSelector = ({
   /*** LISTE DES USERNAMES UNIQUES POUR LE SELECT, TRI ALPHABÉTIQUE ***/
   const uniqueUsernames = useMemo(() => {
     if (!emailsByRole[activeRole]) return [];
-    return [
-      ...new Set(
-        emailsByRole[activeRole].map((user) => formatUsername(user.username))
-      ),
-    ].sort((a, b) => a.localeCompare(b));
+    return [...new Set(emailsByRole[activeRole].map((user) => formatUsername(user.username)))].sort(
+      (a, b) => a.localeCompare(b),
+    );
   }, [emailsByRole, activeRole]);
 
   /*** TRI DES UTILISATEURS FILTRÉS PAR ORDRE ALPHABÉTIQUE, EN METTANT D’ABORD TARGET ET CEUX AYANT DES EMAILS SÉLECTIONNÉS ***/
@@ -220,23 +213,27 @@ export const EmailSelector = ({
       if (isTargetUser(a.username)) return -1;
       if (isTargetUser(b.username)) return 1;
 
-      const aCount = getSelectedEmailsCount(a);
-      const bCount = getSelectedEmailsCount(b);
+      const aCount = a.emails.filter(
+        (email) => selectedTo.includes(email) || selectedCc.includes(email),
+      ).length;
+      const bCount = b.emails.filter(
+        (email) => selectedTo.includes(email) || selectedCc.includes(email),
+      ).length;
       if (aCount > 0 && bCount === 0) return -1;
       if (aCount === 0 && bCount > 0) return 1;
 
       return a.username.localeCompare(b.username);
     });
-  }, [filteredUsers, selectedTo, selectedCc, targetUser]);
+  }, [filteredUsers, selectedTo, selectedCc, isTargetUser]);
 
   /*** OUVRIR LES ACCORDÉONS QUI CONTIENENT LE TERME DE RECHERCHE ***/
   useEffect(() => {
     if (search.trim()) {
       // Pour chaque résultat global, on ouvre son accordéon
       const allIds = new Set();
-      allFilteredEmails.forEach((result) => {
+      for (const result of allFilteredEmails) {
         allIds.add(result.userId);
-      });
+      }
       setOpenAccordions(allIds);
     } else {
       // Si la recherche est vide, on ferme tous les accordéons
@@ -247,14 +244,12 @@ export const EmailSelector = ({
   /*** SI ON A UN TARGETUSER, ON L’OUVRE PAR DÉFAUT DANS LA LISTE PRINCIPALE ***/
   useEffect(() => {
     if (!search.trim() && targetUser) {
-      const targetUserData = filteredUsers.find((user) =>
-        isTargetUser(user.username)
-      );
+      const targetUserData = filteredUsers.find((user) => isTargetUser(user.username));
       if (targetUserData) {
         setOpenAccordions(new Set([targetUserData._id]));
       }
     }
-  }, [targetUser, filteredUsers, search]);
+  }, [targetUser, filteredUsers, search, isTargetUser]);
 
   const toggleAccordion = (userId) => {
     setOpenAccordions((prev) => {
@@ -286,19 +281,12 @@ export const EmailSelector = ({
           <div className="flex items-center gap-3">
             <BookOpen className="h-6 w-6 text-blue-600" />
             <div>
-              <h2 className="text-xl font-semibold text-slate-800">
-                Annuaire des Contacts
-              </h2>
-              <p className="text-sm text-slate-500">
-                Gérez les destinataires de votre email
-              </p>
+              <h2 className="text-xl font-semibold text-slate-800">Annuaire des Contacts</h2>
+              <p className="text-sm text-slate-500">Gérez les destinataires de votre email</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="bg-green-50 text-green-700 gap-1"
-            >
+            <Badge variant="outline" className="bg-green-50 text-green-700 gap-1">
               <Mail className="h-3 w-3" />
               À: {selectedTo.length}
             </Badge>
@@ -318,21 +306,18 @@ export const EmailSelector = ({
               const usersInRole = emailsByRole[role] || [];
               const toCount = usersInRole.reduce(
                 (acc, user) =>
-                  acc +
-                  user.emails.filter((email) => selectedTo.includes(email))
-                    .length,
-                0
+                  acc + user.emails.filter((email) => selectedTo.includes(email)).length,
+                0,
               );
               const ccCount = usersInRole.reduce(
                 (acc, user) =>
-                  acc +
-                  user.emails.filter((email) => selectedCc.includes(email))
-                    .length,
-                0
+                  acc + user.emails.filter((email) => selectedCc.includes(email)).length,
+                0,
               );
 
               return (
                 <button
+                  type="button"
                   key={role}
                   onClick={() => handleRoleChange(role)}
                   className={`
@@ -344,27 +329,17 @@ export const EmailSelector = ({
                     }
                   `}
                 >
-                  <Icon
-                    className={`h-4 w-4 ${
-                      isActive ? "text-white" : "text-gray-500"
-                    }`}
-                  />
+                  <Icon className={`h-4 w-4 ${isActive ? "text-white" : "text-gray-500"}`} />
                   <span className="font-medium whitespace-nowrap">{role}</span>
                   {(toCount > 0 || ccCount > 0) && (
                     <div className="flex items-center gap-1">
                       {toCount > 0 && (
-                        <Badge
-                          variant="secondary"
-                          className="bg-green-100 text-green-700"
-                        >
+                        <Badge variant="secondary" className="bg-green-100 text-green-700">
                           {toCount}
                         </Badge>
                       )}
                       {ccCount > 0 && (
-                        <Badge
-                          variant="secondary"
-                          className="bg-blue-100 text-blue-700"
-                        >
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-700">
                           {ccCount}
                         </Badge>
                       )}
@@ -419,9 +394,7 @@ export const EmailSelector = ({
                   {React.createElement(ROLE_ICONS[activeRole], {
                     className: "h-5 w-5 text-gray-600",
                   })}
-                  <h3 className="text-lg font-semibold text-gray-800">
-                    {activeRole}
-                  </h3>
+                  <h3 className="text-lg font-semibold text-gray-800">{activeRole}</h3>
                   <span className="px-2 py-1 bg-white border border-gray-200 rounded text-xs">
                     {filteredUsers.length} utilisateur
                     {filteredUsers.length !== 1 ? "s" : ""}
@@ -441,11 +414,9 @@ export const EmailSelector = ({
                     </h4>
                     <div className="grid gap-2">
                       {allFilteredEmails.map((result) => (
-                        <div
-                          key={result.userId}
-                          className="border rounded-md bg-white"
-                        >
+                        <div key={result.userId} className="border rounded-md bg-white">
                           <button
+                            type="button"
                             onClick={() => toggleAccordion(result.userId)}
                             className="w-full flex items-center justify-between p-2 text-left"
                           >
@@ -460,14 +431,9 @@ export const EmailSelector = ({
                               </span>
                               <div>
                                 <div className="font-medium">
-                                  {highlightText(
-                                    result.formattedUsername,
-                                    search.trim()
-                                  )}
+                                  {highlightText(result.formattedUsername, search.trim())}
                                 </div>
-                                <div className="text-xs text-gray-500">
-                                  {result.role}
-                                </div>
+                                <div className="text-xs text-gray-500">{result.role}</div>
                               </div>
                             </div>
                             <span className="text-xs text-gray-500">
@@ -486,6 +452,7 @@ export const EmailSelector = ({
                                   </span>
                                   <div className="flex gap-1">
                                     <button
+                                      type="button"
                                       onClick={() => toggleEmail(email, "to")}
                                       className={`h-6 px-2 text-xs rounded border transition-all ${
                                         getEmailStatus(email) === "to"
@@ -496,6 +463,7 @@ export const EmailSelector = ({
                                       À
                                     </button>
                                     <button
+                                      type="button"
                                       onClick={() => toggleEmail(email, "cc")}
                                       className={`h-6 px-2 text-xs rounded border transition-all ${
                                         getEmailStatus(email) === "cc"
@@ -513,7 +481,7 @@ export const EmailSelector = ({
                         </div>
                       ))}
                     </div>
-                    <div className="border-t border-yellow-200 my-3"></div>
+                    <div className="border-t border-yellow-200 my-3" />
                   </div>
                 )}
 
@@ -522,9 +490,7 @@ export const EmailSelector = ({
                   <div className="text-center py-8">
                     <User className="h-10 w-10 text-gray-300 mx-auto mb-3" />
                     <p className="text-gray-500">Aucun utilisateur trouvé</p>
-                    <p className="text-gray-400 text-sm">
-                      Modifiez vos critères de recherche
-                    </p>
+                    <p className="text-gray-400 text-sm">Modifiez vos critères de recherche</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -535,20 +501,17 @@ export const EmailSelector = ({
                           isTargetUser(user.username)
                             ? "border-blue-300 bg-blue-50/50 shadow-sm"
                             : "border-gray-200 bg-white"
-                        } ${
-                          getSelectedEmailsCount(user) > 0 ? "bg-blue-50" : ""
-                        }`}
+                        } ${getSelectedEmailsCount(user) > 0 ? "bg-blue-50" : ""}`}
                       >
                         <button
+                          type="button"
                           onClick={() => toggleAccordion(user._id)}
                           className="w-full flex items-center justify-between p-3 text-left relative"
                         >
                           <div className="flex items-center gap-2">
                             <div
                               className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                isTargetUser(user.username)
-                                  ? "bg-blue-100"
-                                  : "bg-gray-100"
+                                isTargetUser(user.username) ? "bg-blue-100" : "bg-gray-100"
                               }`}
                             >
                               {isTargetUser(user.username) ? (
@@ -562,15 +525,10 @@ export const EmailSelector = ({
                             <div>
                               <h4
                                 className={`font-medium text-sm flex items-center gap-2 ${
-                                  isTargetUser(user.username)
-                                    ? "text-blue-700"
-                                    : ""
+                                  isTargetUser(user.username) ? "text-blue-700" : ""
                                 }`}
                               >
-                                {highlightText(
-                                  user.formattedUsername,
-                                  usernameFilter.trim()
-                                )}
+                                {highlightText(user.formattedUsername, usernameFilter.trim())}
                                 {isTargetUser(user.username) && (
                                   <span className="text-xs bg-white text-blue-700 px-2 py-0.5 rounded-full border border-blue-300">
                                     Destinataire principal
@@ -585,28 +543,16 @@ export const EmailSelector = ({
                           </div>
                           {getSelectedEmailsCount(user) > 0 && (
                             <div className="flex items-center gap-2">
-                              {user.emails.some((e) =>
-                                selectedTo.includes(e)
-                              ) && (
+                              {user.emails.some((e) => selectedTo.includes(e)) && (
                                 <span className="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-full flex items-center gap-1">
                                   <Mail className="h-3 w-3" />
-                                  {
-                                    user.emails.filter((e) =>
-                                      selectedTo.includes(e)
-                                    ).length
-                                  }
+                                  {user.emails.filter((e) => selectedTo.includes(e)).length}
                                 </span>
                               )}
-                              {user.emails.some((e) =>
-                                selectedCc.includes(e)
-                              ) && (
+                              {user.emails.some((e) => selectedCc.includes(e)) && (
                                 <span className="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full flex items-center gap-1">
                                   <Users className="h-3 w-3" />
-                                  {
-                                    user.emails.filter((e) =>
-                                      selectedCc.includes(e)
-                                    ).length
-                                  }
+                                  {user.emails.filter((e) => selectedCc.includes(e)).length}
                                 </span>
                               )}
                             </div>
@@ -628,9 +574,7 @@ export const EmailSelector = ({
                                   >
                                     <div className="flex items-center gap-2 flex-1 min-w-0">
                                       <Mail className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                      <span className="font-mono text-xs truncate">
-                                        {email}
-                                      </span>
+                                      <span className="font-mono text-xs truncate">{email}</span>
                                       {status !== "none" && (
                                         <span
                                           className={`text-xs px-2 py-0.5 rounded-full flex items-center gap-1 ${
@@ -641,6 +585,7 @@ export const EmailSelector = ({
                                         >
                                           {status === "to" ? "À" : "CC"}
                                           <button
+                                            type="button"
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               status === "to"
@@ -656,6 +601,7 @@ export const EmailSelector = ({
                                     </div>
                                     <div className="flex gap-1 ml-2">
                                       <button
+                                        type="button"
                                         onClick={() => toggleEmail(email, "to")}
                                         className={`h-6 px-2 text-xs rounded border transition-all ${
                                           status === "to"
@@ -666,6 +612,7 @@ export const EmailSelector = ({
                                         À
                                       </button>
                                       <button
+                                        type="button"
                                         onClick={() => toggleEmail(email, "cc")}
                                         className={`h-6 px-2 text-xs rounded border transition-all ${
                                           status === "cc"
@@ -713,10 +660,9 @@ export const EmailSelector = ({
                           key={email}
                           className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs"
                         >
-                          <span className="font-mono truncate flex-1 mr-2">
-                            {email}
-                          </span>
+                          <span className="font-mono truncate flex-1 mr-2">{email}</span>
                           <button
+                            type="button"
                             onClick={() => removeFromTo(email)}
                             className="h-5 w-5 flex items-center justify-center hover:bg-red-100 text-red-600 rounded"
                           >
@@ -742,10 +688,9 @@ export const EmailSelector = ({
                           key={email}
                           className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs"
                         >
-                          <span className="font-mono truncate flex-1 mr-2">
-                            {email}
-                          </span>
+                          <span className="font-mono truncate flex-1 mr-2">{email}</span>
                           <button
+                            type="button"
                             onClick={() => removeFromCc(email)}
                             className="h-5 w-5 flex items-center justify-center hover:bg-red-100 text-red-600 rounded"
                           >

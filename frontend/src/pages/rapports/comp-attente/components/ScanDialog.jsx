@@ -1,18 +1,18 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Check, RefreshCw } from "lucide-react";
-import { ValidFilesList } from "./ValidFilesList";
 import { InvalidFilesList } from "./InvalidFilesList";
 import { NoFilesMessage } from "./NoFilesMessage";
+import { ValidFilesList } from "./ValidFilesList";
 
 export const ScanDialog = ({
   open,
@@ -35,20 +35,13 @@ export const ScanDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh]">
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold">
-            Résultats du scan AA Site
-          </DialogTitle>
+          <DialogTitle className="text-xl font-semibold">Résultats du scan AA Site</DialogTitle>
         </DialogHeader>
 
-        {scanResults.valides.length === 0 &&
-        scanResults.invalides.length === 0 ? (
+        {scanResults.valides.length === 0 && scanResults.invalides.length === 0 ? (
           <NoFilesMessage />
         ) : (
-          <Tabs
-            value={activeTab}
-            onValueChange={setActiveTab}
-            className="w-full"
-          >
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger
                 value="valides"
@@ -63,10 +56,7 @@ export const ScanDialog = ({
                 className="flex gap-2 items-center cursor-pointer"
                 disabled={scanResults.invalides.length === 0}
               >
-                <Badge
-                  variant="destructive"
-                  className="h-2 w-2 p-0 rounded-full"
-                />
+                <Badge variant="destructive" className="h-2 w-2 p-0 rounded-full" />
                 Fichiers Invalides ({scanResults.invalides.length})
               </TabsTrigger>
             </TabsList>
@@ -112,8 +102,7 @@ export const ScanDialog = ({
               className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
             >
               <Check className="h-4 w-4" />
-              Enregistrer ({Object.values(selectedFiles).filter(Boolean).length}
-              )
+              Enregistrer ({Object.values(selectedFiles).filter(Boolean).length})
             </Button>
           )}
         </DialogFooter>

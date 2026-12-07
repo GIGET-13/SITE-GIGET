@@ -43,25 +43,25 @@ const REDACT_PATHS = SENSITIVE_KEYS.flatMap((key) => {
   return paths;
 });
 
-const logger = pino({
-  redact: {
-    paths: REDACT_PATHS,
-    censor: "[REDACTED]",
-  },
-  ...(isProduction
-    ? {}
-    : {
-        transport: {
-          target: "pino-pretty",
-          options: {
-            translateTime: "dd/mm/yyyy HH:MM",
-            ignore: "pid,hostname",
-            colorize: true,
-            errorLikeObjectKeys: ["err", "error"],
-          },
+const redact = {
+  paths: REDACT_PATHS,
+  censor: "[REDACTED]",
+};
+
+const logger = isProduction
+  ? pino({ redact })
+  : pino({
+      redact,
+      transport: {
+        target: "pino-pretty",
+        options: {
+          translateTime: "dd/mm/yyyy HH:MM",
+          ignore: "pid,hostname",
+          colorize: true,
+          errorLikeObjectKeys: ["err", "error"],
         },
-      }),
-});
+      },
+    });
 
 export const logInfo = (message) => logger.info(message);
 export const logWarn = (message) => logger.warn(message);

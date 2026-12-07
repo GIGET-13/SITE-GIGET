@@ -1,15 +1,11 @@
-import React, { useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarRange, ListFilter, RotateCcw, Search, X } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { RESERVE_STATUS_OPTIONS } from "../shared/status-labels";
 
 const MAX_VISIBLE_OPTIONS = 300;
@@ -70,7 +66,7 @@ function MultiSelectFilter({ label, options = [], selected = [], onChange, place
             <p className="text-sm text-muted-foreground p-2">Aucune valeur disponible.</p>
           ) : (
             filtered.map((option) => (
-              <label
+              <div
                 key={option}
                 className="flex items-center gap-2 px-1 py-1 rounded hover:bg-muted cursor-pointer text-sm"
               >
@@ -79,7 +75,7 @@ function MultiSelectFilter({ label, options = [], selected = [], onChange, place
                   onCheckedChange={() => toggleValue(option)}
                 />
                 <span className="truncate">{option || "(vide)"}</span>
-              </label>
+              </div>
             ))
           )}
         </div>
@@ -236,7 +232,7 @@ export function ReserveFilterBar({
           </PopoverTrigger>
           <PopoverContent className="w-72 p-2 space-y-1" align="start">
             {RESERVE_STATUS_OPTIONS.map((option) => (
-              <label
+              <div
                 key={option.value}
                 className="flex items-center gap-2 px-1 py-1 rounded hover:bg-muted cursor-pointer text-sm"
               >
@@ -245,7 +241,7 @@ export function ReserveFilterBar({
                   onCheckedChange={() => toggleStatus(option.value)}
                 />
                 <span>{option.label}</span>
-              </label>
+              </div>
             ))}
           </PopoverContent>
         </Popover>

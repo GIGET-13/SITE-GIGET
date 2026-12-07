@@ -1,20 +1,16 @@
-import { useEffect } from "react";
-import { AppSidebar } from "@/components/layouts/main-layout/ui/app-sidebar";
-import { Separator } from "@/components/ui/separator";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/dark-mode/mode-toggle";
 import { useTheme } from "@/components/dark-mode/theme-provider";
-import { useLocation, useNavigate, Outlet } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import { AppSidebar } from "@/components/layouts/main-layout/ui/app-sidebar";
+import { toast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { resolveAuthUser } from "@/utils/auth-kit";
 import { writeGigetLandingPath } from "@/utils/portal-session";
-import { toast } from "@/components/toast";
+import { useEffect } from "react";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import useSignOut from "react-auth-kit/hooks/useSignOut";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 export default function MainLayout() {
   const { theme } = useTheme();
@@ -34,8 +30,7 @@ export default function MainLayout() {
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light";
       document.documentElement.classList.add(systemTheme);

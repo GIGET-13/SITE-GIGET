@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { toast } from "@/components/toast";
-import { getApiErrorMessage, readApiErrorMessage } from "@/utils/api-error";
 import { syncPendingReserves } from "@/pages/reserves/shared/reserves-api";
+import { getApiErrorMessage, readApiErrorMessage } from "@/utils/api-error";
+import axios from "axios";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePaginatedRapports } from "../../shared/use-paginated-rapports";
 
 /** Extensions porteuses de réserves, et plafond d'analyse par appel. */
@@ -11,7 +11,7 @@ const RESERVE_SYNC_BATCH = 25;
 
 function hasReserveWorkbook(rapport) {
   return (rapport?.extensions || []).some((extension) =>
-    RESERVE_EXCEL_EXTENSIONS.includes(String(extension || "").toLowerCase())
+    RESERVE_EXCEL_EXTENSIONS.includes(String(extension || "").toLowerCase()),
   );
 }
 
@@ -133,30 +133,23 @@ export const useRapportsData = () => {
   const handleScan = async () => {
     try {
       setScanning(true);
-      const response = await axios.get(
-        "/api/rapports/scan-aa-site"
-      );
+      const response = await axios.get("/api/rapports/scan-aa-site");
 
       // Initialiser les sélections pour les fichiers valides
       const initialSelections = {};
-      response.data.valides.forEach((file) => {
+      for (const file of response.data.valides) {
         initialSelections[file.name] = false;
-      });
+      }
 
       // Initialiser l'état d'expansion des accordéons par adhérent
-      const adherents = [
-        ...new Set(response.data.valides.map((file) => file.adherent)),
-      ];
+      const adherents = [...new Set(response.data.valides.map((file) => file.adherent))];
       const initialExpandedState = {};
-      adherents.forEach((adherent) => {
+      for (const adherent of adherents) {
         if (adherent) initialExpandedState[adherent] = true;
-      });
+      }
 
       // Déterminer l'onglet actif en fonction des résultats
-      if (
-        response.data.valides.length === 0 &&
-        response.data.invalides.length > 0
-      ) {
+      if (response.data.valides.length === 0 && response.data.invalides.length > 0) {
         setActiveTab("invalides");
       } else {
         setActiveTab("valides");
@@ -189,31 +182,27 @@ export const useRapportsData = () => {
     setAllSelected(newAllSelected);
 
     const newSelectedFiles = {};
-    scanResults.valides.forEach((file) => {
+    for (const file of scanResults.valides) {
       newSelectedFiles[file.name] = newAllSelected;
-    });
+    }
 
     setSelectedFiles(newSelectedFiles);
   };
 
   const toggleSelectByAdherent = (adherent) => {
-    const adherentFiles = scanResults.valides.filter(
-      (file) => file.adherent === adherent
-    );
+    const adherentFiles = scanResults.valides.filter((file) => file.adherent === adherent);
     const allSelected = adherentFiles.every((file) => selectedFiles[file.name]);
 
     const newSelectedFiles = { ...selectedFiles };
-    adherentFiles.forEach((file) => {
+    for (const file of adherentFiles) {
       newSelectedFiles[file.name] = !allSelected;
-    });
+    }
 
     setSelectedFiles(newSelectedFiles);
   };
 
   const handleSave = async () => {
-    const selectedFileNames = Object.keys(selectedFiles).filter(
-      (k) => selectedFiles[k]
-    );
+    const selectedFileNames = Object.keys(selectedFiles).filter((k) => selectedFiles[k]);
     if (!selectedFileNames.length) {
       toast.error("Erreur", {
         description: "Veuillez sélectionner au moins un fichier",
@@ -221,17 +210,12 @@ export const useRapportsData = () => {
       return;
     }
 
-    const filesToRegister = scanResults.valides.filter((f) =>
-      selectedFileNames.includes(f.name)
-    );
+    const filesToRegister = scanResults.valides.filter((f) => selectedFileNames.includes(f.name));
     setScanning(true);
 
     try {
       // on force axios à toujours renvoyer la réponse au try, même si success:false
-      const response = await axios.post(
-        "/api/rapports/register-aa-site",
-        filesToRegister
-      );
+      const response = await axios.post("/api/rapports/register-aa-site", filesToRegister);
       const data = response.data;
 
       // on rafraîchit la liste quoi qu'il arrive
@@ -275,8 +259,7 @@ export const useRapportsData = () => {
         setFileSuccesses([]);
 
         toast.error("Erreur technique", {
-          description:
-            "Une erreur est survenue lors de l'enregistrement des fichiers",
+          description: "Une erreur est survenue lors de l'enregistrement des fichiers",
         });
       }
       setScanDialogOpen(false);

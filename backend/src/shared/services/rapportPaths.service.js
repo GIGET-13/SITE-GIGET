@@ -72,12 +72,3 @@ export function ensureDirExists(dirPath) {
 
   return dirPath;
 }
-
-export function resolveRapportFilePath(rapport, extension) {
-  if (!rapport?.name) {
-    return null;
-  }
-
-  const directory = resolveStoredRapportDirectory(rapport.filepath);
-  return path.join(directory, `${rapport.name}.${extension}`);
-}

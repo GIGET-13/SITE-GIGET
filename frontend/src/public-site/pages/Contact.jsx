@@ -1,14 +1,20 @@
-import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import FormInput from "../components/ui/FormInput";
-import Map from "../components/ui/Map";
-import { useLocationContext, LOCATIONS } from "../context/LocationContext";
-import { motion, AnimatePresence } from "framer-motion";
+import LocationMap from "../components/ui/Map";
+import { LOCATIONS, useLocationContext } from "../context/LocationContext";
 import { MapPinIcon } from "../icons/MapPinIcon";
 
 const Contact = () => {
   const { activeLocation, setActiveLocation } = useLocationContext();
-  const [formData, setFormData] = useState({ name: "", phone: "", email: "", message: "", website: "" });
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    message: "",
+    website: "",
+  });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const formLoadedAtRef = useRef(Date.now());
@@ -42,7 +48,8 @@ const Contact = () => {
     if (!formData.name.trim()) newErrors.name = "Veuillez renseigner votre nom";
     if (!formData.phone.trim()) newErrors.phone = "Veuillez renseigner votre téléphone";
     if (!formData.email.trim()) newErrors.email = "Veuillez renseigner votre e-mail";
-    else if (!/^\S+@\S+\.\S+$/.test(formData.email)) newErrors.email = "L'adresse e-mail est invalide";
+    else if (!/^\S+@\S+\.\S+$/.test(formData.email))
+      newErrors.email = "L'adresse e-mail est invalide";
     if (!formData.message.trim()) newErrors.message = "Veuillez écrire un message";
 
     if (Object.keys(newErrors).length > 0) {
@@ -71,18 +78,22 @@ const Contact = () => {
       const isActive = activeLocation.id === loc.id;
       return (
         <button
+          type="button"
           key={loc.id}
           onClick={() => setActiveLocation(loc)}
-          className={`flex items-start gap-4 p-5 w-full md:w-80 backdrop-blur-xl border-l-4 shadow-xl transition-all duration-300 text-left cursor-pointer ${isActive
-            ? "bg-white/100 border-giget-red shadow-giget-red/10 scale-100"
-            : "bg-white/80 border-transparent hover:bg-white/95 md:scale-95 opacity-90 hover:opacity-100"
-            }`}
+          className={`flex items-start gap-4 p-5 w-full md:w-80 backdrop-blur-xl border-l-4 shadow-xl transition-all duration-300 text-left cursor-pointer ${
+            isActive
+              ? "bg-white/100 border-giget-red shadow-giget-red/10 scale-100"
+              : "bg-white/80 border-transparent hover:bg-white/95 md:scale-95 opacity-90 hover:opacity-100"
+          }`}
         >
           <div className={`mt-0.5 ${isActive ? "text-giget-red" : "text-slate-400"}`}>
             <MapPinIcon className="w-5 h-5" />
           </div>
           <div>
-            <h4 className={`font-serif text-lg ${isActive ? "text-giget-blue font-bold" : "text-slate-500"}`}>
+            <h4
+              className={`font-serif text-lg ${isActive ? "text-giget-blue font-bold" : "text-slate-500"}`}
+            >
               {loc.id === "marseille" ? "Siège" : "Agence"} {loc.label.split(" ")[0]}
             </h4>
             <p className="text-xs text-slate-500 mt-1 uppercase tracking-wider whitespace-pre-line leading-relaxed">
@@ -100,7 +111,7 @@ const Contact = () => {
     >
       {isDesktopView && (
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <Map location={activeLocation} className="w-full h-full absolute inset-0" />
+          <LocationMap location={activeLocation} className="w-full h-full absolute inset-0" />
         </div>
       )}
 
@@ -120,15 +131,31 @@ const Contact = () => {
                 className="flex flex-col items-center justify-center text-center h-full flex-grow my-auto"
               >
                 <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-6">
-                  <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <svg
+                    className="w-8 h-8 text-green-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <title>Message envoyé</title>
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-serif text-giget-blue font-bold mb-2">Message Envoyé !</h3>
+                <h3 className="text-2xl font-serif text-giget-blue font-bold mb-2">
+                  Message Envoyé !
+                </h3>
                 <p className="text-slate-500 text-sm leading-relaxed max-w-[250px]">
-                  Notre équipe vous recontactera dans les plus brefs délais concernant votre demande.
+                  Notre équipe vous recontactera dans les plus brefs délais concernant votre
+                  demande.
                 </p>
                 <button
+                  type="button"
                   onClick={() => setStatus("idle")}
                   className="mt-8 text-xs font-bold uppercase tracking-widest text-giget-red hover:underline"
                 >
@@ -154,11 +181,38 @@ const Contact = () => {
 
                 <form className="space-y-6" onSubmit={handleSubmit} noValidate>
                   <div className="grid grid-cols-2 gap-4">
-                    <FormInput id="name" label="Nom" value={formData.name} onChange={handleChange} error={errors.name} />
-                    <FormInput id="phone" label="Tél" type="tel" value={formData.phone} onChange={handleChange} error={errors.phone} />
+                    <FormInput
+                      id="name"
+                      label="Nom"
+                      value={formData.name}
+                      onChange={handleChange}
+                      error={errors.name}
+                    />
+                    <FormInput
+                      id="phone"
+                      label="Tél"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      error={errors.phone}
+                    />
                   </div>
-                  <FormInput id="email" label="Email" type="email" value={formData.email} onChange={handleChange} error={errors.email} />
-                  <FormInput id="message" label="Votre Message" rows={3} value={formData.message} onChange={handleChange} error={errors.message} />
+                  <FormInput
+                    id="email"
+                    label="Email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    error={errors.email}
+                  />
+                  <FormInput
+                    id="message"
+                    label="Votre Message"
+                    rows={3}
+                    value={formData.message}
+                    onChange={handleChange}
+                    error={errors.message}
+                  />
                   <div
                     aria-hidden="true"
                     style={{
@@ -183,12 +237,15 @@ const Contact = () => {
                     />
                   </div>
                   <button
+                    type="submit"
                     disabled={status === "loading"}
                     className="w-full bg-giget-red text-white font-bold py-4 mt-8 transition-all hover:bg-[#600018] hover:shadow-xl tracking-widest text-xs uppercase flex justify-center items-center gap-2 disabled:bg-slate-400 disabled:cursor-not-allowed"
                   >
                     {status === "loading" ? (
-                      <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                    ) : "Envoyer"}
+                      <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      "Envoyer"
+                    )}
                   </button>
                 </form>
               </motion.div>
@@ -197,13 +254,15 @@ const Contact = () => {
         </div>
 
         <div className="pointer-events-auto w-full max-w-lg flex md:hidden flex-col gap-3 bg-white/90 backdrop-blur-xl p-6 shadow-2xl rounded-sm border-t border-slate-200 mt-6">
-          <h3 className="text-giget-blue font-serif text-xl border-b border-slate-200 pb-3 mb-1 text-center font-bold">Nos Bureaux</h3>
+          <h3 className="text-giget-blue font-serif text-xl border-b border-slate-200 pb-3 mb-1 text-center font-bold">
+            Nos Bureaux
+          </h3>
           {renderLocations()}
         </div>
 
         {!isDesktopView && (
           <div className="pointer-events-auto w-full max-w-lg flex flex-col h-[300px] mt-6 shadow-2xl rounded-sm overflow-hidden relative">
-            <Map location={activeLocation} className="w-full h-full absolute inset-0" />
+            <LocationMap location={activeLocation} className="w-full h-full absolute inset-0" />
           </div>
         )}
       </div>

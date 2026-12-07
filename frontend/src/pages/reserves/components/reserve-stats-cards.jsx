@@ -1,8 +1,8 @@
-import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Building2, ClipboardList, FileText, Handshake, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Building2, ClipboardList, FileText, Handshake, MapPin } from "lucide-react";
+import React from "react";
 
 function StatCard({ title, value, hint, icon: Icon }) {
   return (
@@ -65,9 +65,11 @@ export function ReserveStatsCards({
   if (loading) {
     return (
       <div className={gridClassName}>
-        {Array.from({ length: isAdmin ? 6 : 5 }, (_, index) => (
-          <StatCardSkeleton key={`stat-skeleton-${index}`} />
-        ))}
+        {Array.from({ length: isAdmin ? 6 : 5 }, (_, index) => `stat-skeleton-${index}`).map(
+          (skeletonKey) => (
+            <StatCardSkeleton key={skeletonKey} />
+          ),
+        )}
       </div>
     );
   }
@@ -89,13 +91,21 @@ export function ReserveStatsCards({
       <StatCard
         title="Réserves contrat"
         value={`${contratLevees}/${contrat}`}
-        hint={contrat > 0 ? `${Math.round((contratLevees / contrat) * 100)} % levées` : "Aucune réserve contrat"}
+        hint={
+          contrat > 0
+            ? `${Math.round((contratLevees / contrat) * 100)} % levées`
+            : "Aucune réserve contrat"
+        }
         icon={FileText}
       />
       <StatCard
         title="Devis propriétaire"
         value={`${devisEmis}/${proprietaire}`}
-        hint={proprietaire > 0 ? `${Math.round((devisEmis / proprietaire) * 100)} % émis` : "Aucune réserve propriétaire"}
+        hint={
+          proprietaire > 0
+            ? `${Math.round((devisEmis / proprietaire) * 100)} % émis`
+            : "Aucune réserve propriétaire"
+        }
         icon={MapPin}
       />
       {isAdmin ? (

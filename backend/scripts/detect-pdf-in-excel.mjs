@@ -21,10 +21,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import {
-  getAaSiteSourceDir,
-  resolveDocumentsRoot,
-} from "#shared/services/rapportPaths.service";
+import { getAaSiteSourceDir, resolveDocumentsRoot } from "#shared/services/rapportPaths.service";
 
 /** Extensions examinées : celles censées contenir un classeur Excel. */
 const EXCEL_EXTENSIONS = new Set(["xlsx", "xls", "xlsm", "xlsb"]);
@@ -238,9 +235,7 @@ function main() {
     }
   }
 
-  console.log(
-    "\n(Aucun fichier n'a été modifié, renommé, déplacé, supprimé ni écrit en base.)",
-  );
+  console.log("\n(Aucun fichier n'a été modifié, renommé, déplacé, supprimé ni écrit en base.)");
 }
 
 main();

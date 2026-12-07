@@ -35,7 +35,7 @@ test("l'enveloppe est prioritaire quand les deux formes coexistent", () => {
       message: "message racine",
       error: { message: "message d'enveloppe" },
     }),
-    "message d'enveloppe"
+    "message d'enveloppe",
   );
 });
 

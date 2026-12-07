@@ -38,7 +38,7 @@ function resolveFileExtension(file) {
   return null;
 }
 
-export function ensurePhotoUploadIsSupported(file) {
+function ensurePhotoUploadIsSupported(file) {
   const extension = resolveFileExtension(file);
   if (!extension) {
     const error = new Error("Format d'image non supporté.");

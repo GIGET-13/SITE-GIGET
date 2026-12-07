@@ -207,7 +207,7 @@ function stripOutOfScopeLines(mergedLines = [], ignoredLines = [], keptLines = [
   );
 }
 
-export function mergeReserveLines(existingLines = [], incomingLines = [], sourceFields = []) {
+function mergeReserveLines(existingLines = [], incomingLines = [], sourceFields = []) {
   const result = existingLines.map((line) => toPlainLine(line));
   const positions = new Map();
 
@@ -280,7 +280,7 @@ function buildRapportState({
  * @param {object} state
  * @returns {Promise<void>}
  */
-export async function updateRapportReserveState(rapportId, state) {
+async function updateRapportReserveState(rapportId, state) {
   await RapportsModel.updateOne({ _id: rapportId }, { $set: state });
 }
 
@@ -302,7 +302,11 @@ export function readRapportReserves(rapport) {
       alternatives: [],
       reserveColumnsFound: null,
       scopeHeaders: { residency: null, localisation: null },
-      scope: { residency: rapport?.residency ?? null, localisation: rapport?.localisation ?? null, filtered: false },
+      scope: {
+        residency: rapport?.residency ?? null,
+        localisation: rapport?.localisation ?? null,
+        filtered: false,
+      },
       baseData: null,
       reservesContrat: [],
       reservesProprietaire: [],
@@ -360,7 +364,11 @@ export function readRapportReserves(rapport) {
       alternatives: [],
       reserveColumnsFound: null,
       scopeHeaders: { residency: null, localisation: null },
-      scope: { residency: rapport?.residency ?? null, localisation: rapport?.localisation ?? null, filtered: false },
+      scope: {
+        residency: rapport?.residency ?? null,
+        localisation: rapport?.localisation ?? null,
+        filtered: false,
+      },
       baseData: null,
       reservesContrat: [],
       reservesProprietaire: [],
@@ -433,7 +441,8 @@ export async function extractReserveFromRapport(rapport, options = {}) {
   detected.proprietaire = reservesProprietaire.length;
   detected.lignes = detected.contrat + detected.proprietaire;
   detected.ignored =
-    (parsed.ignoredReservesContrat?.length || 0) + (parsed.ignoredReservesProprietaire?.length || 0);
+    (parsed.ignoredReservesContrat?.length || 0) +
+    (parsed.ignoredReservesProprietaire?.length || 0);
   detected.prestataireName = baseData.nomPrestataire
     ? String(baseData.nomPrestataire).trim()
     : null;

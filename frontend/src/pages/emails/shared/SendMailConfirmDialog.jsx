@@ -1,20 +1,20 @@
-import React, { useRef, useEffect, useMemo, useState } from "react";
-import { Send, FileText, File, PaperclipIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { RapportsPdfRenderer } from "@/components/datatable/renderers/rapports-pdf-renderer";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { File, FileText, PaperclipIcon, Send } from "lucide-react";
+import React, { useRef, useEffect, useMemo, useState } from "react";
 import { useSendEmail } from "./hooks/useSendEmail";
 
 export const SendMailConfirmDialog = ({
@@ -61,9 +61,9 @@ export const SendMailConfirmDialog = ({
   const renderEmailAddresses = (emails) => {
     return emails
       .filter((email) => email.value)
-      .map((email, index) => (
+      .map((email) => (
         <Badge
-          key={index}
+          key={email.value}
           variant="outline"
           className="mr-1.5 mb-1.5 py-0.5 border-slate-300 bg-slate-50 text-slate-700 text-xs"
         >
@@ -114,13 +114,10 @@ export const SendMailConfirmDialog = ({
           _id: rapport._id,
           extensions: Object.entries(rapport.extensions)
             .filter(([, config]) => config.toSend)
-            .reduce(
-              (acc, [ext, config]) => ({
-                ...acc,
-                [ext]: { toSend: config.toSend, size: config.size },
-              }),
-              {}
-            ),
+            .reduce((acc, [ext, config]) => {
+              acc[ext] = { toSend: config.toSend, size: config.size };
+              return acc;
+            }, {}),
         }))
         .filter((att) => Object.keys(att.extensions).length > 0),
       ...(processedFiles.length > 0 ? { uploadedFiles: processedFiles } : {}),
@@ -151,10 +148,7 @@ export const SendMailConfirmDialog = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white gap-2"
-          size="lg"
-        >
+        <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white gap-2" size="lg">
           <Send className="h-5 w-5" />
           Envoyer l'email
         </Button>
@@ -162,15 +156,10 @@ export const SendMailConfirmDialog = ({
       <DialogContent className="!max-w-4xl max-h-[95vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle className="text-xl">Confirmation d'envoi</DialogTitle>
-          <DialogDescription>
-            Vérifiez les détails de l'email avant l'envoi
-          </DialogDescription>
+          <DialogDescription>Vérifiez les détails de l'email avant l'envoi</DialogDescription>
         </DialogHeader>
 
-        <ScrollArea
-          className="flex-1 pr-4"
-          style={{ height: "calc(95vh - 200px)" }}
-        >
+        <ScrollArea className="flex-1 pr-4" style={{ height: "calc(95vh - 200px)" }}>
           <div className="space-y-6">
             <header className="pb-3">
               <h1 className="text-xl font-bold text-slate-800 break-words leading-tight">
@@ -184,9 +173,7 @@ export const SendMailConfirmDialog = ({
               {/* Section À */}
               <div>
                 <div className="flex items-center">
-                  <div className="font-medium text-sm text-slate-600 w-8">
-                    À:
-                  </div>
+                  <div className="font-medium text-sm text-slate-600 w-8">À:</div>
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center">
                       {toEmails.some((e) => e.value) ? (
@@ -204,26 +191,22 @@ export const SendMailConfirmDialog = ({
               {/* Section CC */}
               <div>
                 <div className="flex items-center">
-                  <div className="font-medium text-sm text-slate-600 w-8">
-                    Cc:
-                  </div>
+                  <div className="font-medium text-sm text-slate-600 w-8">Cc:</div>
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center">
                       {ccEmails.some((e) => e.value) ? (
                         ccEmails
                           .filter((email) => email.value)
-                          .map((email, index) => (
+                          .map((email) => (
                             <Badge
-                              key={index}
+                              key={email.value}
                               className="bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 mr-1.5 mb-1.5"
                             >
                               {email.value}
                             </Badge>
                           ))
                       ) : (
-                        <span className="text-sm text-gray-500">
-                          Aucun destinataire en copie
-                        </span>
+                        <span className="text-sm text-gray-500">Aucun destinataire en copie</span>
                       )}
                     </div>
                   </div>
@@ -234,9 +217,7 @@ export const SendMailConfirmDialog = ({
             <Separator className="bg-slate-200" />
 
             <section>
-              <div className="font-medium text-sm text-slate-600 mb-3">
-                Contenu du message
-              </div>
+              <div className="font-medium text-sm text-slate-600 mb-3">Contenu du message</div>
               <div className="border border-slate-200 rounded-md bg-white shadow-sm">
                 <iframe
                   ref={iframeRef}
@@ -285,8 +266,7 @@ export const SendMailConfirmDialog = ({
             <section className="mt-4 pt-3 border-t border-slate-200">
               <div className="flex items-center justify-between mb-2.5">
                 <div className="font-medium text-sm text-slate-600">
-                  Pièces jointes (
-                  {selectedRapportsInfo.length + uploadedFiles.length})
+                  Pièces jointes ({selectedRapportsInfo.length + uploadedFiles.length})
                 </div>
               </div>
               <div className="space-y-3">
@@ -303,9 +283,7 @@ export const SendMailConfirmDialog = ({
                     <div className="flex items-center gap-3">
                       <FileText className="h-5 w-5 text-slate-500 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">
-                          {rapport.name}
-                        </p>
+                        <p className="font-medium text-sm truncate">{rapport.name}</p>
                       </div>
                       <RapportsPdfRenderer id={rapport._id} />
                     </div>
@@ -315,49 +293,37 @@ export const SendMailConfirmDialog = ({
                         Extensions disponibles :
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        {Object.entries(rapport.extensions).map(
-                          ([ext, config]) => (
-                            <div
-                              key={ext}
-                              className={`flex items-center gap-2 bg-white rounded-lg p-2 border`}
+                        {Object.entries(rapport.extensions).map(([ext, config]) => (
+                          <div
+                            key={ext}
+                            className="flex items-center gap-2 bg-white rounded-lg p-2 border"
+                          >
+                            <Badge
+                              variant="secondary"
+                              className={
+                                ext.toLowerCase() === "pdf"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-green-100 text-green-700"
+                              }
                             >
-                              <Badge
-                                variant="secondary"
-                                className={
-                                  ext.toLowerCase() === "pdf"
-                                    ? "bg-red-100 text-red-700"
-                                    : "bg-green-100 text-green-700"
-                                }
-                              >
-                                {ext.toUpperCase()} (
-                                {formatSize(config.size || 0)})
-                              </Badge>
-                              {ext.toLowerCase() === "pdf" ? (
-                                <Badge className="bg-blue-100 text-blue-700">
-                                  Obligatoire
-                                </Badge>
-                              ) : (
-                                <>
-                                  <Switch
-                                    checked={config.toSend}
-                                    disabled={true}
-                                  />
-                                  <span
-                                    className={`text-xs font-medium ${
-                                      config.toSend
-                                        ? "text-green-600"
-                                        : "text-red-600"
-                                    }`}
-                                  >
-                                    {config.toSend
-                                      ? "Envoyer"
-                                      : "Ne pas envoyer"}
-                                  </span>
-                                </>
-                              )}
-                            </div>
-                          )
-                        )}
+                              {ext.toUpperCase()} ({formatSize(config.size || 0)})
+                            </Badge>
+                            {ext.toLowerCase() === "pdf" ? (
+                              <Badge className="bg-blue-100 text-blue-700">Obligatoire</Badge>
+                            ) : (
+                              <>
+                                <Switch checked={config.toSend} disabled={true} />
+                                <span
+                                  className={`text-xs font-medium ${
+                                    config.toSend ? "text-green-600" : "text-red-600"
+                                  }`}
+                                >
+                                  {config.toSend ? "Envoyer" : "Ne pas envoyer"}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -371,10 +337,7 @@ export const SendMailConfirmDialog = ({
                     </h4>
                     {uploadedFiles.map((file) => {
                       const getFileIcon = () => {
-                        const extension = file.name
-                          .split(".")
-                          .pop()
-                          .toLowerCase();
+                        const extension = file.name.split(".").pop().toLowerCase();
                         if (file.type.startsWith("image/")) {
                           return (
                             <img
@@ -394,9 +357,7 @@ export const SendMailConfirmDialog = ({
                           case "xlsx":
                             return <File className="h-5 w-5 text-green-600" />;
                           default:
-                            return (
-                              <PaperclipIcon className="h-5 w-5 text-gray-500" />
-                            );
+                            return <PaperclipIcon className="h-5 w-5 text-gray-500" />;
                         }
                       };
 
@@ -408,12 +369,8 @@ export const SendMailConfirmDialog = ({
                           <div className="flex items-center gap-3">
                             {getFileIcon()}
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium text-sm truncate">
-                                {file.name}
-                              </p>
-                              <p className="text-xs text-gray-500">
-                                {formatSize(file.size)}
-                              </p>
+                              <p className="font-medium text-sm truncate">{file.name}</p>
+                              <p className="text-xs text-gray-500">{formatSize(file.size)}</p>
                             </div>
                           </div>
                         </div>

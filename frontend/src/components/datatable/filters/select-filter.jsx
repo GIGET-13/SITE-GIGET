@@ -1,13 +1,9 @@
-import { useRef } from "react";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Command, CommandInput, CommandItem } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, Search, X } from "lucide-react";
+import { useRef } from "react";
 
 export const SelectFilter = ({
   options = [],
@@ -25,19 +21,14 @@ export const SelectFilter = ({
   // Préparer les options pour l'affichage
   const displayOptions = Array.isArray(options)
     ? options.map((opt) =>
-        typeof opt === "object" && opt !== null
-          ? opt
-          : { value: String(opt), label: String(opt) }
+        typeof opt === "object" && opt !== null ? opt : { value: String(opt), label: String(opt) },
       )
     : [];
 
   // Amélioration: s'assurer que selected est une chaîne pour la comparaison
-  const selectedStr =
-    selected !== undefined && selected !== null ? String(selected) : "";
+  const selectedStr = selected !== undefined && selected !== null ? String(selected) : "";
 
-  const selectedOption = displayOptions.find(
-    (o) => String(o.value) === selectedStr
-  );
+  const selectedOption = displayOptions.find((o) => String(o.value) === selectedStr);
   const selectedLabel = selectedOption ? selectedOption.label : selectedStr;
 
   const rowVirtualizer = useVirtualizer({
@@ -51,10 +42,7 @@ export const SelectFilter = ({
     <div className="w-full">
       <Popover open={filterOpen} onOpenChange={onToggle}>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            className="w-full justify-between h-10 overflow-hidden"
-          >
+          <Button variant="outline" className="w-full justify-between h-10 overflow-hidden">
             <div className="flex items-center space-x-1 truncate text-sm">
               {icon}
               <span className="truncate">{selectedLabel || placeholder}</span>
@@ -73,10 +61,7 @@ export const SelectFilter = ({
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent
-          className="w-[--radix-popover-trigger-width] p-0"
-          side="bottom"
-        >
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" side="bottom">
           <Command>
             <div className="flex items-center border-b px-2">
               <Search className="mr-1 h-4 w-4 shrink-0 opacity-50" />

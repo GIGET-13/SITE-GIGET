@@ -7,6 +7,7 @@ export const CheckBadgeIcon = ({ className }) => (
     stroke="currentColor"
     className={className}
   >
+    <title>Badge de validation</title>
     <path
       strokeLinecap="round"
       strokeLinejoin="round"

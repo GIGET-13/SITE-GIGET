@@ -1,8 +1,8 @@
-import { Navigate, useLocation } from "react-router-dom";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import useIsAuthenticated from "react-auth-kit/hooks/useIsAuthenticated";
 import { resolvePortalAccessForUser } from "@/config/portal-access";
 import { resolveAuthUser, resolveIsAuthenticated } from "@/utils/auth-kit";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import useIsAuthenticated from "react-auth-kit/hooks/useIsAuthenticated";
+import { Navigate, useLocation } from "react-router-dom";
 
 /**
  * Garde d'accès au back-office GIGET.

@@ -1,13 +1,9 @@
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, X } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { Calendar as CalendarIcon, X } from "lucide-react";
 
 export const DateFilter = ({ value, onChange }) => {
   // Ajout de log pour déboguer
@@ -26,9 +22,7 @@ export const DateFilter = ({ value, onChange }) => {
         <PopoverTrigger asChild>
           <Button variant="outline" className="w-full justify-between h-10">
             <div className="flex items-center space-x-1 text-sm">
-              {value
-                ? format(dateValue, "dd/MM/yyyy")
-                : "Sélectionner une date"}
+              {value ? format(dateValue, "dd/MM/yyyy") : "Sélectionner une date"}
             </div>
             <CalendarIcon className="h-4 w-4 opacity-50" />
           </Button>
@@ -47,11 +41,7 @@ export const DateFilter = ({ value, onChange }) => {
             locale={fr}
           />
           {value && (
-            <Button
-              variant="ghost"
-              className="w-full h-6 text-sm"
-              onClick={() => onChange("")}
-            >
+            <Button variant="ghost" className="w-full h-6 text-sm" onClick={() => onChange("")}>
               <X className="mr-1 h-3 w-3" />
               Effacer
             </Button>

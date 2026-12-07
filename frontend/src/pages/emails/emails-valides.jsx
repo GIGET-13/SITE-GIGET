@@ -1,12 +1,12 @@
+import { resolveAuthUser } from "@/utils/auth-kit";
+import { Mailbox } from "lucide-react";
 import React, { useState, useCallback } from "react";
-import { EmailToolbar } from "./shared/EmailToolbar";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { EmailList } from "./shared/EmailList";
 import { EmailPreview } from "./shared/EmailPreview";
-import useAuthUser from "react-auth-kit/hooks/useAuthUser";
-import { Mailbox } from "lucide-react";
-import { useRapports } from "./shared/hooks/useRapports";
+import { EmailToolbar } from "./shared/EmailToolbar";
 import { useGroupesSelection } from "./shared/hooks/useGroupesSelection";
-import { resolveAuthUser } from "@/utils/auth-kit";
+import { useRapports } from "./shared/hooks/useRapports";
 
 export const EmailsValides = () => {
   const auth = resolveAuthUser(useAuthUser());
@@ -50,7 +50,7 @@ export const EmailsValides = () => {
         [r.name, r.from, r.residency, r.localisation]
           .filter(Boolean)
           .some((field) => field.toLowerCase().includes(term)) ||
-        (r.extensions || []).some((ext) => ext.toLowerCase().includes(term))
+        (r.extensions || []).some((ext) => ext.toLowerCase().includes(term)),
     );
   });
 
@@ -63,7 +63,7 @@ export const EmailsValides = () => {
         </header>
         <div className="flex-grow flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4" />
             <p className="text-gray-500">Chargement des rapports...</p>
           </div>
         </div>
