@@ -4,7 +4,7 @@ run-name: CD - Continuous Deployment
 
 on:
   workflow_run:
-    workflows: ["CI giget-web"]
+    workflows: ["CI - Continuous Integration"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
